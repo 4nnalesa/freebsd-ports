@@ -543,6 +543,7 @@
     SUBDIR += nginx-module-ajp
     SUBDIR += nginx-module-array-var
     SUBDIR += nginx-module-auth-digest
+    SUBDIR += nginx-module-auth-jwt
     SUBDIR += nginx-module-auth-krb5
     SUBDIR += nginx-module-auth-ldap
     SUBDIR += nginx-module-auth-pam
@@ -574,6 +575,8 @@
     SUBDIR += nginx-module-memc
     SUBDIR += nginx-module-modsecurity3
     SUBDIR += nginx-module-mogilefs
+    SUBDIR += nginx-module-naxsi
+    SUBDIR += nginx-module-nchan
     SUBDIR += nginx-module-ndk
     SUBDIR += nginx-module-njs
     SUBDIR += nginx-module-otel
@@ -1471,6 +1474,7 @@
     SUBDIR += p5-webservice-validator-css-w3c
     SUBDIR += p5-webservice-validator-html-w3c
     SUBDIR += pacparser
+    SUBDIR += paseo-web
     SUBDIR += payara
     SUBDIR += pear-HTML_AJAX
     SUBDIR += pear-HTML_TagCloud
@@ -1553,7 +1557,6 @@
     SUBDIR += php86-tidy
     SUBDIR += phpbb3
     SUBDIR += phpfpmtop
-    SUBDIR += phpgroupware
     SUBDIR += phpmyfaq
     SUBDIR += phprecipebook
     SUBDIR += phpsysinfo
@@ -1810,7 +1813,6 @@
     SUBDIR += py-djangoql
     SUBDIR += py-djangorestframework
     SUBDIR += py-djangorestframework-csv
-    SUBDIR += py-djangorestframework-filters
     SUBDIR += py-djangorestframework-guardian
     SUBDIR += py-djangorestframework-xml
     SUBDIR += py-djangosaml2
@@ -1855,7 +1857,6 @@
     SUBDIR += py-flask-migrate
     SUBDIR += py-flask-moment
     SUBDIR += py-flask-mongoengine
-    SUBDIR += py-flask-oauthlib
     SUBDIR += py-flask-peewee
     SUBDIR += py-flask-principal
     SUBDIR += py-flask-restful
