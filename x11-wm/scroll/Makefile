@@ -1,8 +1,8 @@
 PORTNAME=	scroll
-DISTVERSION=	1.12.21
+DISTVERSION=	1.12.22
 CATEGORIES=	x11-wm wayland
 
-MAINTAINER=	daucja@gmail.com
+MAINTAINER=	4nnalesa@gmail.com
 COMMENT=	Sway with a PaperWM layout like niri or hyprscroller
 WWW=		https://github.com/dawsers/scroll
 
@@ -16,11 +16,11 @@ LIB_DEPENDS=	libjson-c.so:devel/json-c \
 		libudev.so:devel/libudev-devd \
 		libpcre2-8.so:devel/pcre2 \
 		libdrm.so:graphics/libdrm \
-		libwayland-egl.so:graphics/wayland \
+		libwayland-server.so:graphics/wayland \
 		libinput.so:x11/libinput \
 		libxkbcommon.so:x11/libxkbcommon
 
-USES=		compiler:c11 gl gnome lua:54 meson pkgconfig readline xorg
+USES=		compiler:c11 gl gnome lua meson pkgconfig readline xorg
 USE_GITHUB=	yes
 USE_GNOME=	cairo pango
 USE_XORG=	pixman
@@ -45,7 +45,7 @@ DRM_MESON_ENABLED=	wlroots:session
 DRM_VARS=		BACKENDS+="drm libinput"
 
 LCMS2_LIB_DEPENDS=	liblcms2.so:graphics/lcms2
-LCMS2_MESON_ENABLED=	wlroots:color-management
+LCMS2_MESON_ENABLED=	wlroots:icc-profile
 
 LIBLIFTOFF_DESC=		libliftoff DRM interface (see WLR_DRM_FORCE_LIBLIFTOFF)
 LIBLIFTOFF_LIB_DEPENDS=		libliftoff.so:graphics/libliftoff
@@ -84,6 +84,7 @@ X11_VARS=		BACKENDS+=x11
 post-patch:
 # Let @sample handle default files under etc/
 	@${REINPLACE_CMD} -e '/config\.in/{ N; s/@BASENAME@/&.sample/; }' \
+		-e "s/'lua'/'lua-${LUA_VER}'/" \
 		${WRKSRC}/meson.build
 # Extract (snapshot) version from the port instead of meson.build
 	@${REINPLACE_CMD} -i .nogit -e 's/git.found()/false/' \
