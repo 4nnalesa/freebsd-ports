@@ -914,6 +914,7 @@
     SUBDIR += py-sqlalchemy-utils
     SUBDIR += py-sqlalchemy14
     SUBDIR += py-sqlalchemy20
+    SUBDIR += py-sqlalchemy21
     SUBDIR += py-sqlcipher3
     SUBDIR += py-sqlframe
     SUBDIR += py-sqlglot
@@ -964,7 +965,6 @@
     SUBDIR += redis62
     SUBDIR += redis72
     SUBDIR += redis74
-    SUBDIR += redis80
     SUBDIR += redis810
     SUBDIR += redis82
     SUBDIR += redis84

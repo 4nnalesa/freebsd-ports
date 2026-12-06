@@ -196,6 +196,7 @@
     SUBDIR += py-pyipp
     SUBDIR += py-pypdf
     SUBDIR += py-python-ly
+    SUBDIR += py-qt6-pdf
     SUBDIR += py-relatorio
     SUBDIR += py-reportlab
     SUBDIR += py-rtf
@@ -205,6 +206,7 @@
     SUBDIR += py-uharfbuzz
     SUBDIR += py-vharfbuzz
     SUBDIR += py-weasyprint
+    SUBDIR += ql570
     SUBDIR += qpdf
     SUBDIR += qpdfview
     SUBDIR += qt5-printsupport
@@ -231,6 +233,7 @@
     SUBDIR += rubygem-prawn-rails
     SUBDIR += rubygem-prawn-security
     SUBDIR += rubygem-prawn-svg
+    SUBDIR += rubygem-prawn-svg-gitlab
     SUBDIR += rubygem-prawn-svg036
     SUBDIR += rubygem-prawn-table
     SUBDIR += rubygem-prawn-templates

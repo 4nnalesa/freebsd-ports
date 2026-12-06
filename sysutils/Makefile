@@ -29,6 +29,7 @@
     SUBDIR += aird
     SUBDIR += alloy
     SUBDIR += am-utils
+    SUBDIR += amazon-cloudwatch-agent
     SUBDIR += amazon-ssm-agent
     SUBDIR += amazon-ssm-plugin
     SUBDIR += amdmsrtweaker
@@ -77,6 +78,7 @@
     SUBDIR += autorestic
     SUBDIR += awslim
     SUBDIR += azure-agent
+    SUBDIR += azure-pipelines-agent
     SUBDIR += b2sum
     SUBDIR += b3sum
     SUBDIR += b43-fwcutter
