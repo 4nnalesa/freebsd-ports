@@ -336,6 +336,7 @@
     SUBDIR += onnx
     SUBDIR += onnxruntime
     SUBDIR += ooo
+    SUBDIR += open-interpreter
     SUBDIR += openclaw
     SUBDIR += opencode
     SUBDIR += openhab
