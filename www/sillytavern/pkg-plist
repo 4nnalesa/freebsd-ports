@@ -1,3 +1,5 @@
+bin/sillytarven
+bin/sillytavern
 @sample %%ETCDIR%%/config.yaml.sample
 %%WWWDIR%%/default/!DO-NOT-EDIT-THESE-FILES.txt
 %%WWWDIR%%/default/config.yaml

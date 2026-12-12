@@ -1,68 +1,28 @@
 [
 { type: install
   message: <<EOM
-SillyTavern has been installed in %%WWWDIR%%.
+For personal use, run as your regular user:
 
-Quick start
-===========
+    %%PREFIX%%/bin/sillytavern
 
-Enable the service at boot and start it now:
+Open http://127.0.0.1:8000/ and press Ctrl-C in the terminal to stop.
+Your config.yaml and data/ are kept in $XDG_DATA_HOME/SillyTavern
+(default: ~/.local/share/SillyTavern).
+
+To run a system service instead, run as root:
 
     sysrc sillytavern_enable=YES
     service sillytavern start
 
-Then open:
+The service uses separate files:
 
-    http://127.0.0.1:8000/
+    Configuration: %%ETCDIR%%/config.yaml
+    Data:          %%DBDIR%%
+    Log:           /var/log/sillytavern.log
 
-The first start copies the bundled default content (characters, themes,
-presets) into the data directory and can take a few seconds.
-
-Configuration and data
-======================
-
-The main configuration file is %%ETCDIR%%/config.yaml. It is created from
-config.yaml.sample during installation and is left untouched by package
-upgrades. It controls the port, listen address, IP whitelist, SSL,
-authentication and other server options.
-
-Characters, chats, presets, uploads and backups are stored separately in
-%%DBDIR%%, so upgrading or reinstalling the port does not remove
-user data.
-
-Logs
-====
-
-    /var/log/sillytavern.log            service output
-    %%DBDIR%%/access.log      HTTP access log
-
-Network access
-==============
-
-The default configuration listens on 127.0.0.1 only. To let other machines
-connect, set "listen: true" in %%ETCDIR%%/config.yaml and add their
-addresses or subnets to "whitelist" (by default only 127.0.0.1 and ::1 are
-allowed), then restart the service.
-
-For remote access without opening the port, use an SSH tunnel:
-
-    ssh -L 8000:127.0.0.1:8000 user@this-host
-
-Service management
-==================
-
-    service sillytavern start|stop|restart|status
-    tail -f /var/log/sillytavern.log
-
-Additional command line options can be passed through sillytavern_flags in
-/etc/rc.conf.
-
-Updating
-========
-
-The application files in %%WWWDIR%% are managed by pkg. Rebuild the port or
-use pkg upgrade to update them; %%ETCDIR%%/config.yaml and
-%%DBDIR%% are preserved.
+Restart the service after editing config.yaml. Both modes use port 8000
+on localhost by default. To run both, use a different port for the
+personal instance, e.g. sillytavern --port 8001.
 EOM
 }
 ]

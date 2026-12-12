@@ -1,5 +1,5 @@
 PORTNAME=	sillytavern
-DISTVERSION=	1.19.0
+DISTVERSION=	1.19.1
 CATEGORIES=	www
 
 MAINTAINER=	4nnalesa@gmail.com
@@ -20,7 +20,7 @@ NPM_FETCH_FLAGS+=	--omit=dev
 NO_ARCH=	yes
 NO_BUILD=	yes
 
-SUB_FILES=	pkg-message
+SUB_FILES=	pkg-message sillytavern-wrapper
 SUB_LIST=	DBDIR=${DBDIR} \
 		GROUPS=${GROUPS} \
 		USERS=${USERS}
@@ -53,6 +53,10 @@ do-install:
 	${FIND} ${STAGEDIR}${WWWDIR}/node_modules \
 		\( -name .bin -o -name coverage -o -name test -o -name tests \) \
 		-type d -prune -exec ${RM} -r {} +
+	${INSTALL_SCRIPT} ${WRKDIR}/sillytavern-wrapper \
+		${STAGEDIR}${PREFIX}/bin/${PORTNAME}
+	${RLN} ${STAGEDIR}${PREFIX}/bin/${PORTNAME} \
+		${STAGEDIR}${PREFIX}/bin/sillytarven
 	${INSTALL_DATA} ${WRKSRC}/default/config.yaml \
 		${STAGEDIR}${ETCDIR}/config.yaml.sample
 

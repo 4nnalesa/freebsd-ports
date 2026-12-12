@@ -10,7 +10,7 @@
 #                              Set it to YES to enable sillytavern.
 # sillytavern_user (str):      User to run sillytavern as.
 #                              Default: %%USERS%%
-# sillytavern_group (str):     Group to run sillytavern as.
+# sillytavern_group (str):     Group for data, log and PID files.
 #                              Default: %%GROUPS%%
 # sillytavern_node (str):      Path to Node.js binary.
 #                              Default: %%LOCALBASE%%/bin/node
@@ -44,7 +44,6 @@ load_rc_config $name
 : ${sillytavern_config:="%%ETCDIR%%/config.yaml"}
 : ${sillytavern_datadir:="%%DBDIR%%"}
 : ${sillytavern_log:="/var/log/sillytavern.log"}
-: ${sillytavern_flags:=""}
 : ${sillytavern_env:="NODE_ENV=production HOME=${sillytavern_datadir} PATH=/sbin:/bin:/usr/sbin:/usr/bin:%%LOCALBASE%%/sbin:%%LOCALBASE%%/bin"}
 
 pidfile="/var/run/${name}/${name}.pid"
@@ -56,8 +55,7 @@ command="/usr/sbin/daemon"
 command_args="-f -H -t ${name} -p ${pidfile} -o ${sillytavern_log} \
 	${procname} ${sillytavern_chdir}/server.js \
 	--configPath ${sillytavern_config} \
-	--dataRoot ${sillytavern_datadir} \
-	${sillytavern_flags}"
+	--dataRoot ${sillytavern_datadir}"
 
 start_precmd="sillytavern_precmd"
 
@@ -73,7 +71,10 @@ sillytavern_precmd()
 		install -o "${sillytavern_user}" -g "${sillytavern_group}" -m 0640 \
 			/dev/null "${sillytavern_log}"
 	fi
+	# Pass service flags to server.js, not daemon(8).
+	command_args="${command_args} ${rc_flags}"
 	rc_flags=""
+	umask 027
 }
 
 run_rc_command "$1"

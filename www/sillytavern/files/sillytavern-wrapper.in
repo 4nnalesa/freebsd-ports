@@ -1,0 +1,5 @@
+#!/bin/sh
+
+umask 077
+export NODE_ENV=production
+exec %%LOCALBASE%%/bin/node %%WWWDIR%%/server.js --global "$@"
