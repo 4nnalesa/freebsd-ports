@@ -63,10 +63,6 @@ sillytavern_precmd()
 {
 	[ -x "${procname}" ] \
 		|| err 1 "${procname} is not executable"
-	if [ -d "${sillytavern_datadir}/_storage" ] &&
-	    [ "$(stat -f %Su "${sillytavern_datadir}/_storage")" != "${sillytavern_user}" ]; then
-		err 1 "Check ownership of ${sillytavern_datadir} before starting as ${sillytavern_user}"
-	fi
 	install -d -o "${sillytavern_user}" -g "${sillytavern_group}" -m 0750 \
 		"/var/run/${name}"
 	install -d -o "${sillytavern_user}" -g "${sillytavern_group}" -m 0700 \

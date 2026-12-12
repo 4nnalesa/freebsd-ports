@@ -1,6 +1,5 @@
 PORTNAME=	sillytavern
 DISTVERSION=	1.19.1
-PORTREVISION=	1
 CATEGORIES=	www
 
 MAINTAINER=	4nnalesa@gmail.com
@@ -31,10 +30,6 @@ SUB_LIST=	DBDIR=${DBDIR} \
 		USERS=${USERS}
 PLIST_SUB:=	${SUB_LIST}
 
-post-patch:
-	@${REINPLACE_CMD} -e '/^browserLaunch:/,/^[^[:space:]]/ s/^  enabled: true/  enabled: false/' \
-		${WRKSRC}/default/config.yaml
-
 pre-install:
 	@${RM} -r ${WRKSRC}/src/electron \
 		${WRKSRC}/public/scripts/extensions/third-party
@@ -43,16 +38,17 @@ pre-install:
 		-prune -exec ${RM} -r {} +
 
 do-install:
-	@${MKDIR} ${STAGEDIR}${WWWDIR} ${STAGEDIR}${ETCDIR} \
+	@${MKDIR} ${STAGEDIR}${WWWDIR}/backups ${STAGEDIR}${ETCDIR} \
 		${STAGEDIR}${DBDIR} ${STAGEDIR}/var/run/${PORTNAME}
 	cd ${WRKSRC} && ${COPYTREE_SHARE} \
 		"default node_modules public src package.json plugins.js recover.js server.js webpack.config.js" \
-		${STAGEDIR}${WWWDIR} "! -regex .*[.](bak|orig) ! -name .gitkeep"
+		${STAGEDIR}${WWWDIR} "! -regex .*[.]orig ! -name .gitkeep"
 	${INSTALL_SCRIPT} ${WRKDIR}/${PORTNAME}-wrapper \
 		${STAGEDIR}${PREFIX}/bin/${PORTNAME}
 	${RLN} ${STAGEDIR}${PREFIX}/bin/${PORTNAME} \
 		${STAGEDIR}${PREFIX}/bin/sillytarven
-	${INSTALL_DATA} ${WRKSRC}/default/config.yaml \
-		${STAGEDIR}${ETCDIR}/config.yaml.sample
+	# Only the system service needs a headless default.
+	${SED} -e '/^browserLaunch:/,/^[^[:space:]]/ s/^  enabled: true/  enabled: false/' \
+		${WRKSRC}/default/config.yaml > ${STAGEDIR}${ETCDIR}/config.yaml.sample
 
 .include <bsd.port.mk>

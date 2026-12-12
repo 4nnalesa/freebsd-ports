@@ -1,13 +1,9 @@
 [
 { type: install
   message: <<EOM
-For personal use, run as your regular user:
-
-    %%PREFIX%%/bin/sillytavern
-
-Open http://127.0.0.1:8000/ and press Ctrl-C in the terminal to stop.
-Your config.yaml and data/ are kept in $XDG_DATA_HOME/SillyTavern
-(default: ~/.local/share/SillyTavern).
+For personal use, run sillytavern as your regular user. Configuration
+and data are stored in $XDG_DATA_HOME/SillyTavern (by default,
+~/.local/share/SillyTavern). Press Ctrl-C to stop the server.
 
 To run a system service instead, run as root:
 
@@ -20,33 +16,13 @@ The service runs as %%USERS%% and uses separate files:
     Data:          %%DBDIR%%
     Log:           /var/log/sillytavern.log
 
-Restart the service after editing config.yaml. Both modes use port 8000
-on localhost by default. To run both, use a different port for the
-personal instance, e.g. sillytavern --port 8001.
+Both modes default to http://127.0.0.1:8000/. To run both, use a
+different port for the personal instance, e.g. sillytavern --port 8001.
 
 Global extensions and server plugins are stored under _extensions/ and
 _plugins/ in each instance's data directory. Server plugins are disabled
-by default. Install Git to update extensions or plugins. The plugins.js
-helper defaults to the personal instance. For the service, run it as
-%%USERS%% with SILLYTAVERN_DATAROOT=%%DBDIR%%.
-EOM
-}
-{ type: upgrade
-  maximum_version: "1.19.1_1"
-  message: <<EOM
-The service now runs as %%USERS%% instead of www. If you used the old
-service defaults, stop it and back up %%DBDIR%% before changing ownership:
-
-    service sillytavern stop
-    chown -Rh %%USERS%%:%%GROUPS%% %%DBDIR%%
-    service sillytavern start
-
-If you use a custom service account, check access to %%ETCDIR%% and your
-data directory. Personal instances need no ownership changes.
-
-If you manually installed global extensions or server plugins under
-%%WWWDIR%%, move them into _extensions/ or _plugins/ respectively
-under the intended instance's data directory.
+by default. The plugins.js helper targets the personal instance unless
+SILLYTAVERN_DATAROOT is set to the service data directory.
 EOM
 }
 ]

@@ -5,7 +5,7 @@
  import path from 'node:path';
  import process from 'node:process';
 -import { fileURLToPath } from 'node:url';
-+import envPaths from 'env-paths';
++import { CommandLineParser } from './src/command-line.js';
  
  import { default as git, CheckRepoActions } from 'simple-git';
  import { createGitClient } from './src/git/client.js';
@@ -14,7 +14,7 @@
 -const __dirname = import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url));
 -process.chdir(__dirname);
 -const pluginsPath = './plugins';
-+const dataRoot = process.env.SILLYTAVERN_DATAROOT || path.join(envPaths('SillyTavern', { suffix: '' }).data, 'data');
++const dataRoot = process.env.SILLYTAVERN_DATAROOT || new CommandLineParser().getDefaultConfig(true).dataRoot;
 +const pluginsPath = path.resolve(dataRoot, '_plugins');
  const gitBackend = process.env.SILLYTAVERN_GIT_BACKEND || 'auto';
  

@@ -20438,6 +20438,7 @@ bin/sillytavern
 %%WWWDIR%%/src/vectors/openai-vectors.js
 %%WWWDIR%%/src/vectors/vllm-vectors.js
 %%WWWDIR%%/webpack.config.js
+@dir %%WWWDIR%%/backups
 @dir(root,%%GROUPS%%,0750) %%ETCDIR%%
 @dir(%%USERS%%,%%GROUPS%%,0700) %%DBDIR%%
 @dir(%%USERS%%,%%GROUPS%%,0750) /var/run/sillytavern
