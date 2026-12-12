@@ -19738,7 +19738,6 @@ bin/sillytavern
 %%WWWDIR%%/node_modules/zod/package.json
 %%WWWDIR%%/package.json
 %%WWWDIR%%/plugins.js
-%%WWWDIR%%/plugins/package.json
 %%WWWDIR%%/public/css/!USER-CSS-README.md
 %%WWWDIR%%/public/css/accounts.css
 %%WWWDIR%%/public/css/animations.css
@@ -20439,7 +20438,6 @@ bin/sillytavern
 %%WWWDIR%%/src/vectors/openai-vectors.js
 %%WWWDIR%%/src/vectors/vllm-vectors.js
 %%WWWDIR%%/webpack.config.js
-@dir %%WWWDIR%%/backups
-@dir %%WWWDIR%%/public/scripts/extensions/third-party
-@dir(%%USERS%%,%%GROUPS%%,0750) %%DBDIR%%
+@dir(root,%%GROUPS%%,0750) %%ETCDIR%%
+@dir(%%USERS%%,%%GROUPS%%,0700) %%DBDIR%%
 @dir(%%USERS%%,%%GROUPS%%,0750) /var/run/sillytavern

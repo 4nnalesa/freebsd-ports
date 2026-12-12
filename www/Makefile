@@ -2678,6 +2678,7 @@
     SUBDIR += sfeed
     SUBDIR += shiori
     SUBDIR += silicon
+    SUBDIR += sillytavern
     SUBDIR += simple-web-server
     SUBDIR += sitecopy
     SUBDIR += slowcgi
