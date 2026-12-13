@@ -1,21 +1,27 @@
 [
 { type: install
   message: <<EOM
-DeepSeek Harness (dsh) has been installed.
+Run 'dsh --help' or start the Web UI as your own user with 'dsh web'.
 
-CLI usage:
-  dsh --help
-  dsh web --no-open
+For plugin management, 'dsh plugin' needs pnpm on PATH. To enable it for
+your account with Corepack, run the following as your normal user:
 
-To enable and start the Web UI service:
-  sysrc dsh_web_enable="YES"
-  service dsh_web start
+  mkdir -p "$HOME/.local/bin"
+  corepack enable --install-directory "$HOME/.local/bin" pnpm
+  corepack install -g pnpm@%%PNPM_VERSION%%
 
-By default, dsh_web listens on http://127.0.0.1:3080 with
-DSH_HOME=/var/db/dsh. Open the sign-in URL printed at startup in
-/var/log/dsh_web.log. Keep the URL and log private: the URL contains
-an authentication token.
-See %%PREFIX%%/etc/rc.d/dsh_web for tunable rc.conf variables.
+Add $HOME/.local/bin to PATH in your shell profile, then check 'pnpm -v'.
+
+FreeBSD has no built-in DSH process sandbox. Local commands that require
+read-only or workspace-write confinement can fail with SANDBOX_UNAVAILABLE.
+File tools have separate policy checks. Do not use danger-full-access as
+an automatic workaround: it removes confinement and disables approvals.
+
+The optional dsh_web service is disabled by default. It runs as root unless
+configured otherwise; prefer a dedicated account. Review
+%%PREFIX%%/etc/rc.d/dsh_web before enabling it. The default listener is
+127.0.0.1:3080. Keep the sign-in URL in /var/log/dsh_web.log private.
+Set dsh_web_env in rc.conf for proxy variables and DSH_PERMISSION_MODE.
 EOM
 }
 ]

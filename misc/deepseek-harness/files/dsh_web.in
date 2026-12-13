@@ -4,77 +4,102 @@
 # REQUIRE: LOGIN NETWORKING
 # KEYWORD: shutdown
 #
-# Add the following lines to /etc/rc.conf to enable dsh_web:
+# /etc/rc.conf or /etc/rc.conf.d/dsh_web:
+# dsh_web_enable="YES"
+# dsh_web_user="root"           # Prefer a dedicated account where practical.
+# dsh_web_group="wheel"         # Group for newly created files/directories.
+# dsh_web_chdir="/var/db/dsh"   # Working directory, HOME and DSH_HOME.
+# dsh_web_host="127.0.0.1"
+# dsh_web_port="3080"
+# dsh_web_log="/var/log/dsh_web.log"   # Contains the sign-in token.
+# dsh_web_max_old_space_size="4096"    # MiB; set to "" to use Node's default.
+# dsh_web_flags=""              # Additional arguments to dsh web.
+# dsh_web_env="HTTPS_PROXY=http://127.0.0.1:8080 NO_PROXY=localhost,127.0.0.1 DSH_PERMISSION_MODE=workspace-write"
 #
-# dsh_web_enable (bool):	Set to "YES" to enable dsh_web.
-#				Default: "NO"
-# dsh_web_user (str):		User to run dsh_web as.
-#				Default: "www"
-# dsh_web_group (str):		Group to run dsh_web as.
-#				Default: "www"
-# dsh_web_chdir (str):		Working directory and DSH_HOME for dsh_web.
-#				Default: "/var/db/dsh"
-# dsh_web_host (str):		Concrete IPv4 or IPv6 address to bind.
-#				Default: "127.0.0.1"
-# dsh_web_port (str):		TCP port to listen on.
-#				Default: "3080"
-# dsh_web_log (str):		Path to the log file.
-#				Default: "/var/log/dsh_web.log"
-# dsh_web_max_old_space_size (str):
-#				V8 max old-space heap size in MiB (empty to unset).
-#				Default: "4096"
-# dsh_web_flags (str):		Extra flags passed to "dsh web".
-#				Default: ""
+# rc.subr passes dsh_web_env to env(1). Do not enable unrestricted command
+# execution on a root service. Do not reuse another user's plugin directory.
 
 . /etc/rc.subr
 
-name="dsh_web"
-rcvar="dsh_web_enable"
+name=dsh_web
+rcvar=dsh_web_enable
 
 load_rc_config "${name}"
 
 : ${dsh_web_enable:="NO"}
-: ${dsh_web_user:="www"}
-: ${dsh_web_group:="www"}
+: ${dsh_web_user:="root"}
+: ${dsh_web_group:="wheel"}
 : ${dsh_web_chdir:="/var/db/dsh"}
 : ${dsh_web_host:="127.0.0.1"}
 : ${dsh_web_port:="3080"}
 : ${dsh_web_log:="/var/log/dsh_web.log"}
-: ${dsh_web_max_old_space_size:="4096"}
+: ${dsh_web_max_old_space_size="4096"}
+: ${dsh_web_env:=""}
 : ${dsh_web_flags:=""}
 
-pidfile="/var/run/${name}.pid"
-procname="%%LOCALBASE%%/bin/node"
-command="/usr/sbin/daemon"
+command=/usr/sbin/daemon
+procname=%%LOCALBASE%%/bin/node
+pidfile=/var/run/${name}.pid
 command_args="-f -H -p ${pidfile} -o ${dsh_web_log} -t ${name} \
-	%%PREFIX%%/bin/dsh web --no-open \
-	--host ${dsh_web_host} --port ${dsh_web_port}"
-
-start_precmd="${name}_prestart"
+	%%PREFIX%%/bin/dsh web --no-open --host ${dsh_web_host} --port ${dsh_web_port}"
+start_precmd=${name}_prestart
+start_postcmd=${name}_poststart
 
 dsh_web_prestart()
 {
-	# rc.subr would otherwise pass these flags to daemon(8).
-	command_args="${command_args} ${rc_flags}"
-	rc_flags=""
+	local dir uid
 
-	install -d -o "${dsh_web_user}" -g "${dsh_web_group}" -m 0750 \
-		"${dsh_web_chdir}" "${dsh_web_chdir}/tmp"
-	install -o "${dsh_web_user}" -g "${dsh_web_group}" -m 0644 \
-		/dev/null "${pidfile}"
-	if [ ! -e "${dsh_web_log}" ]; then
-		install -o "${dsh_web_user}" -g "${dsh_web_group}" -m 0640 \
-			/dev/null "${dsh_web_log}"
+	uid=$(id -u "${dsh_web_user}") || return 1
+	# Do not load plugins from another account's data directory.
+	for dir in "${dsh_web_chdir}" "${dsh_web_chdir}/tmp"; do
+		if [ ! -e "${dir}" ] && [ ! -L "${dir}" ]; then
+			install -d -o "${dsh_web_user}" -g "${dsh_web_group}" \
+			    -m 0700 "${dir}" || return 1
+		elif [ -z "$(find "${dir}" -maxdepth 0 -type d -uid "${uid}" \
+		    ! -perm +022 -print)" ]; then
+			warn "${dir} must be a non-symlink directory owned by ${dsh_web_user} and not writable by group or others"
+			return 1
+		fi
+	done
+	if [ ! -e "${dsh_web_log}" ] && [ ! -L "${dsh_web_log}" ]; then
+		install -o "${dsh_web_user}" -g "${dsh_web_group}" -m 0600 \
+		    /dev/null "${dsh_web_log}" || return 1
+	elif [ -z "$(find "${dsh_web_log}" -maxdepth 0 -type f -uid "${uid}" \
+	    ! -perm +077 -print)" ]; then
+		warn "Use a mode 0600 log file owned by ${dsh_web_user}: ${dsh_web_log}"
+		return 1
 	fi
+	# Ignore sign-in URLs left by earlier runs.
+	dsh_web_log_size=$(stat -f %z "${dsh_web_log}") || return 1
+	install -o "${dsh_web_user}" -g "${dsh_web_group}" -m 0644 \
+	    /dev/null "${pidfile}" || return 1
 
-	export PATH="%%PREFIX%%/bin:%%LOCALBASE%%/bin:${PATH}"
-	export HOME="${dsh_web_chdir}"
-	export DSH_HOME="${dsh_web_chdir}"
+	export HOME="${dsh_web_chdir}" DSH_HOME="${dsh_web_chdir}"
 	export TMPDIR="${dsh_web_chdir}/tmp"
-
+	export PATH="%%PREFIX%%/bin:%%LOCALBASE%%/bin:${PATH}"
 	if [ -n "${dsh_web_max_old_space_size}" ]; then
 		export NODE_OPTIONS="${NODE_OPTIONS:+${NODE_OPTIONS} }--max-old-space-size=${dsh_web_max_old_space_size}"
 	fi
+	# rc.subr would otherwise pass these flags to daemon(8).
+	command_args="${command_args} ${rc_flags}"
+	rc_flags=""
+}
+
+dsh_web_poststart()
+{
+	local n
+
+	# Never copy the token into boot logs or redirected service output.
+	[ -z "${rc_quiet}${autoboot}" ] || return 0
+	if [ -t 1 ]; then
+		echo "Keep this dsh web sign-in URL private:"
+		for n in 1 2 3 4 5; do
+			sleep 1
+			tail -c +$((dsh_web_log_size + 1)) "${dsh_web_log}" | \
+			    grep -Eom 1 'https?://[[:graph:]]+/\?token=[[:alnum:]_.%~-]+' && return 0
+		done
+	fi
+	echo "See ${dsh_web_log} for the private dsh web sign-in URL."
 }
 
 run_rc_command "$1"

@@ -18,7 +18,12 @@ def workspace_packages(root):
             yield manifest(path.parent)["name"], path.parent
 
 
-def required_packages(directory):
+def required_packages(directory, deploy):
+    # These optional POSIX SSH providers are built but not CLI dependencies.
+    # The node-script helper is part of dsh-ssh, not the standalone SEA.
+    if directory == deploy:
+        for suffix in ("ssh", "fs-ssh", "subprocess-ssh", "sandbox-ssh"):
+            yield "@deepseek-ai/dsh-" + suffix
     data = manifest(directory)
     yield from data.get("dependencies", {})
     meta = data.get("peerDependenciesMeta", {})
@@ -39,7 +44,7 @@ def complete(root, deploy):
                                     "tsdown.config.ts", "vitest.config.ts")
     while pending:
         directory = pending.pop()
-        for name in required_packages(directory):
+        for name in required_packages(directory, deploy):
             target = modules / name
             if (target / "package.json").is_file():
                 continue
