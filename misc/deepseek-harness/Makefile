@@ -1,6 +1,6 @@
 PORTNAME=	deepseek-harness
 DISTVERSIONPREFIX=	dsh-v
-DISTVERSION=	0.2.2-rc.5
+DISTVERSION=	0.3.0-rc.1
 CATEGORIES=	misc
 MASTER_SITES=	# prefetched via USES=npm
 
@@ -11,32 +11,39 @@ WWW=		https://github.com/deepseek-ai/deepseek-harness
 LICENSE=	MIT
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
-ONLY_FOR_ARCHS=		amd64
-ONLY_FOR_ARCHS_REASON=	Build toolchains (rolldown, oxc-resolver, lightningcss) only ship FreeBSD x64 bindings
+ONLY_FOR_ARCHS=	amd64
+ONLY_FOR_ARCHS_REASON=	Rolldown, oxc-resolver and lightningcss only ship FreeBSD x64 build tools
 
-BUILD_DEPENDS=	npm-node24>0:www/npm-node24
+BUILD_DEPENDS=	npm${NODEJS_SUFFIX}>0:www/npm${NODEJS_SUFFIX}
+LIB_DEPENDS=	libvips-cpp.so:graphics/vips
 RUN_DEPENDS=	bash:shells/bash \
 		rg:textproc/ripgrep
 
-USES=		gmake nodejs:24,env npm:pnpm,build,run python:build
+USES=		cmake:indirect gmake gnome nodejs:24,env npm:pnpm,build,run \
+		pkgconfig python:build
 USE_GITHUB=	yes
 GH_ACCOUNT=	deepseek-ai
+USE_GNOME=	glib20
 USE_RC_SUBR=	dsh_web
 
-MAKE_ENV+=	DSH_BUILD_CLIENT_PROFILE=official \
-		DSH_CLIENT_COMMIT_HASH=9c2670d \
-		NODE_OPTIONS="--max-old-space-size=8192" \
-		PATH="${WRKDIR}/.bin:${PATH}"
+MAKE_ENV+=	DSH_BUILD_CLIENT_PROFILE=local \
+		DSH_CLIENT_COMMIT_HASH=bb6cdc3 \
+		NODE_OPTIONS="--max-old-space-size=8192"
 
 NPM_PREFETCH_ARCHS=	amd64
-NPM_CACHE_SETUP_CMD=	${SH} -c 'for f in patches/*__AT__*; do ${MV} "$$f" "$$(printf "%s" "$$f" | ${SED} "s/__AT__/@/g")"; done'
+# Restore upstream patch names in the temporary pnpm fetch workspace.
+NPM_CACHE_SETUP_CMD=	${SH} -c 'for f in patches/*__AT__*; do \
+				${MV} "$$f" "$$(printf "%s" "$$f" | ${SED} "s/__AT__/@/g")" || exit 1; \
+			done'
 
 SUB_FILES=	dsh pkg-message
 
 PLIST_FILES=	bin/dsh
 
-_NODE_GYP=	${LOCALBASE}/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
 _APP_DIR=	${PREFIX}/lib/node_modules/${PORTNAME}
+_DEPLOY=	${WRKDIR}/deploy
+_MODULES=	${_DEPLOY}/node_modules
+_NODE_GYP=	${LOCALBASE}/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
 
 post-patch:
 	@${REINPLACE_CMD} -e 's|%%LOCALBASE%%|${LOCALBASE}|g' \
@@ -46,57 +53,60 @@ post-patch:
 		${WRKSRC}/packages/terminal/terminal-bash/src/config.ts.bak
 
 do-build:
-	@${ECHO_MSG} "===>  Building DeepSeek Harness artifacts"
-	@cd ${WRKSRC} && ${SETENV} ${MAKE_ENV} \
-		CC="${CC}" CFLAGS="${CFLAGS}" \
-		pnpm run build:artifacts
-	@${ECHO_MSG} "===>  Deploying runtime closure for @deepseek-ai/dsh"
-	@${RM} -r ${WRKDIR}/deploy
-	@cd ${WRKSRC} && ${SETENV} ${MAKE_ENV} \
+	cd ${WRKSRC} && ${SETENV} ${MAKE_ENV} pnpm run build:artifacts
+	@${RM} -r ${_DEPLOY}
+	cd ${WRKSRC} && ${SETENV} ${MAKE_ENV} \
 		pnpm --filter @deepseek-ai/dsh --prod deploy \
 			--offline --ignore-scripts --trust-lockfile \
 			--config.inject-workspace-packages=true \
 			--config.node-linker=hoisted \
-			--store-dir ${WRKDIR}/node-modules-cache/pnpm-store \
-			${WRKDIR}/deploy
-	@${PYTHON_CMD} ${FILESDIR}/complete-deploy.py ${WRKSRC} ${WRKDIR}/deploy
-	@${RM} -f ${WRKDIR}/deploy/pnpm-lock.yaml \
-		${WRKDIR}/deploy/node_modules/.modules.yaml
-	@${ECHO_MSG} "===>  Building native node-pty addon for FreeBSD"
-	@for dir in ${WRKDIR}/deploy/node_modules/node-pty; do \
-		if [ -f "$${dir}/binding.gyp" ]; then \
-			${PATCH} -s -d "$${dir}" -p0 < ${FILESDIR}/extra-patch-node-pty && \
-			(cd "$${dir}" && \
-			${SETENV} ${MAKE_ENV} \
-				CC="${CC}" CXX="${CXX}" \
-				CFLAGS="${CFLAGS}" CXXFLAGS="${CXXFLAGS}" \
-				MAKE="${GMAKE}" PYTHON="${PYTHON_CMD}" \
-				npm_config_nodedir="${LOCALBASE}" \
-				npm_config_offline=true \
-				${LOCALBASE}/bin/node ${_NODE_GYP} rebuild \
-					--nodedir="${LOCALBASE}" \
-					--jobs=${MAKE_JOBS_NUMBER}) && \
-			${FIND} "$${dir}/build" -mindepth 1 -maxdepth 1 ! -name Release -exec ${RM} -r {} + && \
-			${FIND} "$${dir}/build/Release" -mindepth 1 -maxdepth 1 ! -name 'pty.node' -exec ${RM} -r {} + && \
-			${RM} -r "$${dir}/prebuilds" "$${dir}/third_party" "$${dir}/src/unix/pty.cc.orig"; \
-		fi; \
-	done
-	@for d in `${FIND} ${WRKDIR}/deploy -type d -name prebuilds`; do \
-		for sub in "$${d}"/*; do \
-			[ -e "$${sub}" ] || continue; \
-			case "`${BASENAME} "$${sub}"`" in \
-				freebsd-*) ;; \
-				*) ${RM} -r "$${sub}" ;; \
-			esac; \
-		done; \
-		${RMDIR} "$${d}" 2>/dev/null || true; \
-	done
+			--store-dir ${WRKDIR}/node-modules-cache/${NPM_MODULE_CACHE} \
+			${_DEPLOY}
+# Deploy writes absolute file: references into the CLI manifest and pnpm state.
+	@${CP} ${WRKSRC}/apps/cli/package.json ${_DEPLOY}/package.json
+	@${PYTHON_CMD} ${FILESDIR}/complete-deploy.py ${WRKSRC} ${_DEPLOY}
+	@${RM} -r ${_DEPLOY}/pnpm-*.yaml ${_MODULES}/.modules.yaml ${_MODULES}/.pnpm*
+	@${FIND} ${_MODULES} -name '*.tsbuildinfo' -delete
+	@${FIND} ${_MODULES} -type d -name prebuilds -prune -exec ${RM} -r {} +
+	@${RM} -r ${_MODULES}/node-pty/third_party ${_MODULES}/@koromix/koffi-freebsd-x64
+# Rolldown includes the absolute CSS module IDs in devtools region comments.
+	@${SED} -i '' -e 's|${WRKSRC}/||g' \
+		${_MODULES}/@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/*.js
+# Upstream's host-only build skips FreeBSD. Build its POSIX flock addon directly.
+	@${MKDIR} ${_MODULES}/@deepseek-ai/node-addon-system/bin
+	${CC} ${CFLAGS} -std=c11 -fPIC -fvisibility=hidden -DNAPI_VERSION=8 \
+		-I${LOCALBASE}/include/node -shared ${LDFLAGS} \
+		-o ${_MODULES}/@deepseek-ai/node-addon-system/bin/system.node \
+		${WRKSRC}/native/system/packages/entry/src/flock.c
+	@${PATCH} -s -d ${_MODULES}/node-pty -p0 < ${FILESDIR}/extra-patch-node-pty
+.for dir in node-pty sharp/src
+	cd ${_MODULES}/${dir} && ${SETENV} ${MAKE_ENV} \
+		CC="${CC}" CXX="${CXX}" CFLAGS="${CFLAGS}" CXXFLAGS="${CXXFLAGS}" \
+		MAKE="${GMAKE}" PYTHON="${PYTHON_CMD}" npm_config_offline=true \
+		node ${_NODE_GYP} rebuild --nodedir=${LOCALBASE} --jobs=${MAKE_JOBS_NUMBER}
+	@cd ${_MODULES}/${dir} && ${MV} build build-tmp && \
+		${MKDIR} build/Release && ${MV} build-tmp/Release/*.node build/Release && \
+		${RM} -r build-tmp
+.endfor
+	@${RM} ${_MODULES}/node-pty/src/unix/pty.cc.orig
+# Use Koffi's own builder, without --prebuild or the x86-64-v2 baseline.
+	@${REINPLACE_CMD} -e '/-march=x86-64-v2/d' ${_MODULES}/koffi/cnoke.cjs
+	cd ${_MODULES}/koffi && ${SETENV} ${MAKE_ENV} \
+		CC="${CC}" CXX="${CXX}" CFLAGS="${CFLAGS}" CXXFLAGS="${CXXFLAGS}" \
+		CMAKE_BUILD_PARALLEL_LEVEL=${MAKE_JOBS_NUMBER} \
+		node cnoke.cjs -P . -D src/koffi --release
+	@${RM} -r ${_MODULES}/koffi/build/koffi/freebsd_x64/v* ${_MODULES}/koffi/cnoke.cjs.bak
+	cd ${_DEPLOY} && ${SETENV} ${MAKE_ENV} node -e \
+		"require('sharp'); require('koffi'); require('node-pty'); \
+		require('./node_modules/@deepseek-ai/node-addon-system/bin/system.node')"
 
 do-install:
 	@${MKDIR} ${STAGEDIR}${_APP_DIR}
-	@cd ${WRKDIR}/deploy && ${COPYTREE_SHARE} . ${STAGEDIR}${_APP_DIR}
+	@cd ${_DEPLOY} && ${COPYTREE_SHARE} . ${STAGEDIR}${_APP_DIR}
 	${INSTALL_SCRIPT} ${WRKDIR}/dsh ${STAGEDIR}${PREFIX}/bin/dsh
-	@${FIND} ${STAGEDIR}${_APP_DIR} -type f -name '*.node' -exec ${STRIP_CMD} {} +
+# Give native addons executable mode so stage-qa checks their ELF dependencies.
+	@${FIND} ${STAGEDIR}${_APP_DIR} -type f -name '*.node' \
+		-exec ${STRIP_CMD} {} + -exec ${CHMOD} ${BINMODE} {} +
 
 post-install:
 	@${FIND} -s ${STAGEDIR}${_APP_DIR} -not -type d | \

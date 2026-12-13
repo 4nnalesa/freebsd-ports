@@ -1,20 +1,66 @@
---- packages/subprocess/subprocess-local/src/process-inspector.ts.orig	2026-11-18 09:45:47 UTC
+--- packages/subprocess/subprocess-local/src/process-inspector.ts.orig	2026-12-12 10:18:00 UTC
 +++ packages/subprocess/subprocess-local/src/process-inspector.ts
-@@ -498,7 +498,7 @@ function macProcessTable(internals: ProcessInspectorIn
- // macOS row can answer presence and parentage but never session membership.
- function macProcessTable(internals: ProcessInspectorInternals): { rows: ProcessRow[]; complete: boolean } {
-   let complete = true
--  const rows = internals.exec('/bin/ps', ['-axo', 'pid=,ppid=,lstart=']).split('\n').flatMap((line) => {
-+  const rows = internals.exec('/bin/ps', ['-ax', '-o', 'pid=', '-o', 'ppid=', '-o', 'lstart=']).split('\n').flatMap((line) => {
-     const match = /^\s*(\d+)\s+(\d+)\s+(.+?)\s*$/.exec(line)
-     if (match?.[1] === undefined || match[2] === undefined || match[3] === undefined) {
-       if (line.trim().length > 0) complete = false
-@@ -554,7 +554,7 @@ export function createProcessInspector(
+@@ -515,7 +515,7 @@ function macProcessTable(internals: ProcessInspectorIn
+   return { rows, complete }
+ }
+ 
+-class MacProcessInspector extends PosixProcessInspector {
++abstract class BsdProcessInspector extends PosixProcessInspector {
+   foregroundPgid(shellPid: number): number | undefined {
+     try {
+       const value = Number(this.internals.exec('/bin/ps', ['-o', 'tpgid=', '-p', String(shellPid)]).trim())
+@@ -529,7 +529,46 @@ class MacProcessInspector extends PosixProcessInspecto
+     return false
+   }
+ 
++}
++
++class FreeBSDProcessInspector extends BsdProcessInspector {
++  // FreeBSD ps treats everything after '=' as a header, including commas.
++  private inspect(selection: string[]): ProcessSnapshot {
++    const output = this.internals.exec('/bin/ps', [
++      ...selection, '-o', 'pid=', '-o', 'ppid=', '-o', 'sid=', '-o', 'state=', '-o', 'lstart=',
++    ])
++    const rows: ProcessRow[] = []
++    let complete = true
++    for (const line of output.split('\n')) {
++      if (!line.trim()) continue
++      const match = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\S)\S*\s+(.+?)\s*$/.exec(line)
++      if (!match?.[5]) {
++        complete = false
++        continue
++      }
++      rows.push({
++        pid: Number(match[1]), parentPid: Number(match[2]), session: Number(match[3]),
++        state: match[4], started: match[5],
++      })
++    }
++    return new PosixProcessSnapshot(rows, complete)
++  }
++
++  snapshot(): ProcessSnapshot {
++    return this.inspect(['-ax'])
++  }
++
+   isAlive(identity: ProcessIdentity): boolean {
++    try {
++      return this.inspect(['-p', String(identity.pid)]).alive(identity)
++    } catch (_missingProcess) {
++      return false
++    }
++  }
++}
++
++class MacProcessInspector extends BsdProcessInspector {
++  isAlive(identity: ProcessIdentity): boolean {
+     return macProcessTable(this.internals).rows
+       .some(entry => entry.pid === identity.pid && entry.started === identity.started)
+   }
+@@ -554,6 +593,7 @@ export function createProcessInspector(
    internals: ProcessInspectorInternals = DEFAULT_INTERNALS,
  ): ProcessInspector {
    if (platform === 'linux') return new LinuxProcessInspector(arch, internals)
--  if (platform === 'darwin') return new MacProcessInspector(internals)
-+  if (platform === 'darwin' || platform === 'freebsd') return new MacProcessInspector(internals)
++  if (platform === 'freebsd') return new FreeBSDProcessInspector(internals)
+   if (platform === 'darwin') return new MacProcessInspector(internals)
    if (platform === 'win32') return createWindowsProcessInspector()
    throw new Error(`subprocess-local: terminal inspection is unsupported on platform ${platform}`)
- }

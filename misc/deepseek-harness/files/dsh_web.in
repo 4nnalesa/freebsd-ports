@@ -48,12 +48,16 @@ procname="%%LOCALBASE%%/bin/node"
 command="/usr/sbin/daemon"
 command_args="-f -H -p ${pidfile} -o ${dsh_web_log} -t ${name} \
 	%%PREFIX%%/bin/dsh web --no-open \
-	--host ${dsh_web_host} --port ${dsh_web_port} ${dsh_web_flags}"
+	--host ${dsh_web_host} --port ${dsh_web_port}"
 
 start_precmd="${name}_prestart"
 
 dsh_web_prestart()
 {
+	# rc.subr would otherwise pass these flags to daemon(8).
+	command_args="${command_args} ${rc_flags}"
+	rc_flags=""
+
 	install -d -o "${dsh_web_user}" -g "${dsh_web_group}" -m 0750 \
 		"${dsh_web_chdir}" "${dsh_web_chdir}/tmp"
 	install -o "${dsh_web_user}" -g "${dsh_web_group}" -m 0644 \

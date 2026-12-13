@@ -12,7 +12,9 @@ To enable and start the Web UI service:
   service dsh_web start
 
 By default, dsh_web listens on http://127.0.0.1:3080 with
-DSH_HOME=/var/db/dsh and logs to /var/log/dsh_web.log.
+DSH_HOME=/var/db/dsh. Open the sign-in URL printed at startup in
+/var/log/dsh_web.log. Keep the URL and log private: the URL contains
+an authentication token.
 See %%PREFIX%%/etc/rc.d/dsh_web for tunable rc.conf variables.
 EOM
 }
