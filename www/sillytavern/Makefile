@@ -45,8 +45,6 @@ do-install:
 		${STAGEDIR}${WWWDIR} "! -regex .*[.]orig ! -name .gitkeep"
 	${INSTALL_SCRIPT} ${WRKDIR}/${PORTNAME}-wrapper \
 		${STAGEDIR}${PREFIX}/bin/${PORTNAME}
-	${RLN} ${STAGEDIR}${PREFIX}/bin/${PORTNAME} \
-		${STAGEDIR}${PREFIX}/bin/sillytarven
 	# Only the system service needs a headless default.
 	${SED} -e '/^browserLaunch:/,/^[^[:space:]]/ s/^  enabled: true/  enabled: false/' \
 		${WRKSRC}/default/config.yaml > ${STAGEDIR}${ETCDIR}/config.yaml.sample
