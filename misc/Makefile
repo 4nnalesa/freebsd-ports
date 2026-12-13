@@ -212,6 +212,7 @@
     SUBDIR += gwhich
     SUBDIR += hashcards
     SUBDIR += hashdb
+    SUBDIR += hax
     SUBDIR += hello
     SUBDIR += help2man
     SUBDIR += hermes-agent
