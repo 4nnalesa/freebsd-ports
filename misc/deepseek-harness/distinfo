@@ -1,10 +1,10 @@
-TIMESTAMP = 1797161353
+TIMESTAMP = 1797254086
 SHA256 (pnpm-11.28.5.tgz) = d3305deb4c0866855cd9d9eec1226743cbe4a09785a6476b8b74ba39783fb456
 SIZE (pnpm-11.28.5.tgz) = 11423710
-SHA256 (deepseek-harness-0.3.0-rc.1-node-modules-x64.tar.gz) = b14755a31bc48dc1bdf856dc38a69af1ad3b42b5c724d172090e6154898942b4
-SIZE (deepseek-harness-0.3.0-rc.1-node-modules-x64.tar.gz) = 355513042
-SHA256 (deepseek-ai-deepseek-harness-dsh-v0.3.0-rc.1_GH0.tar.gz) = e2063db02072bce3ccd73f5f60d467f6cdddbe34b5b6a7a671a80184aa0b0deb
-SIZE (deepseek-ai-deepseek-harness-dsh-v0.3.0-rc.1_GH0.tar.gz) = 56344410
+SHA256 (deepseek-harness-0.3.0-rc.2-node-modules-x64.tar.gz) = b14755a31bc48dc1bdf856dc38a69af1ad3b42b5c724d172090e6154898942b4
+SIZE (deepseek-harness-0.3.0-rc.2-node-modules-x64.tar.gz) = 355513042
+SHA256 (deepseek-ai-deepseek-harness-dsh-v0.3.0-rc.2_GH0.tar.gz) = 651d5a8039813e4dbf66680adb25efb582ed885bb96d210e3be4940d46fe1220
+SIZE (deepseek-ai-deepseek-harness-dsh-v0.3.0-rc.2_GH0.tar.gz) = 57069188
 SHA256 (deepseek-ai-dsh-node-addon-require-builtin-a58d3599a2e551d7d706d1ff796c9fd4bbaff63c_GH0.tar.gz) = 286616f15e4f12013988e45ad27a69b4968a9f059c8bd351e412505230577948
 SIZE (deepseek-ai-dsh-node-addon-require-builtin-a58d3599a2e551d7d706d1ff796c9fd4bbaff63c_GH0.tar.gz) = 147144
 SHA256 (nodejs-node-addon-api-v8.9.0_GH0.tar.gz) = d3c35d47f57461a49826349928da4913cb467d81288549973b7f9335f5d4c001

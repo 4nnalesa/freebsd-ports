@@ -3,6 +3,12 @@
   message: <<EOM
 Run 'dsh --help' or start the Web UI as your own user with 'dsh web'.
 
+The optional Codex and Claude Code subagent plugins are included and
+use the native programs in %%LOCALBASE%%/bin, not npm binaries. Install
+misc/codex or misc/claude-code and sign in as the user running dsh before
+enabling the corresponding plugin. No pnpm installation is needed for these
+two plugins.
+
 For plugin management, 'dsh plugin' needs pnpm on PATH. To enable it for
 your account with Corepack, run the following as your normal user:
 
@@ -11,6 +17,18 @@ your account with Corepack, run the following as your normal user:
   corepack install -g pnpm@%%PNPM_VERSION%%
 
 Add $HOME/.local/bin to PATH in your shell profile, then check 'pnpm -v'.
+
+For Office document conversion on FreeBSD, install the matching LibreOffice
+Kit WASM engine as root with npm, then restart DSH:
+
+  npm install -g --prefix %%PREFIX%% --ignore-scripts \
+    @deepseek-ai/libreoffice-kit-wasm@0.2.4
+
+DSH cannot use the system LibreOffice installation. The WASM engine supports
+conversion and rendering, but not native interactive previews.
+
+Native Computer Use and local SenseVoice transcription have no FreeBSD
+backend.
 
 FreeBSD has no built-in DSH process sandbox. Local commands that require
 read-only or workspace-write confinement can fail with SANDBOX_UNAVAILABLE.

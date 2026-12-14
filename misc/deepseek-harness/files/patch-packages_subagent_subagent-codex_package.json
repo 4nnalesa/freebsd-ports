@@ -1,0 +1,12 @@
+Use the native CLI from misc/codex instead of the unsupported npm launcher.
+
+--- packages/subagent/subagent-codex/package.json.orig	2026-12-14 07:17:45 UTC
++++ packages/subagent/subagent-codex/package.json
+@@ -52,7 +52,6 @@
+     "@deepseek-ai/dsh-brand": "workspace:*",
+     "@deepseek-ai/dsh-sdk-protocol": "workspace:*",
+     "@deepseek-ai/schemastery": "workspace:~",
+-    "@openai/codex": "0.153.4",
+     "@deepseek-ai/dsh-tool-subagent": "workspace:*"
+   },
+   "devDependencies": {

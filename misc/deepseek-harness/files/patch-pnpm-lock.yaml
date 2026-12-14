@@ -1,0 +1,27 @@
+Keep the offline production deploy in sync with the FreeBSD bundle manifests.
+
+--- pnpm-lock.yaml.orig	2026-12-14 07:17:45 UTC
++++ pnpm-lock.yaml
+@@ -561,6 +561,12 @@
+       '@deepseek-ai/dsh-skill-office':
+         specifier: workspace:*
+         version: link:../../packages/skill/skill-office
++      '@deepseek-ai/dsh-subagent-claude-code':
++        specifier: workspace:*
++        version: link:../../packages/subagent/subagent-claude-code
++      '@deepseek-ai/dsh-subagent-codex':
++        specifier: workspace:*
++        version: link:../../packages/subagent/subagent-codex
+       '@deepseek-ai/dsh-terminal':
+         specifier: workspace:*
+         version: link:../../packages/terminal/terminal
+@@ -22658,9 +22664,6 @@
+       '@deepseek-ai/schemastery':
+         specifier: link:../../../vendor/schemastery
+         version: link:../../../vendor/schemastery
+-      '@openai/codex':
+-        specifier: 0.153.4
+-        version: 0.153.4
+     devDependencies:
+       '@deepseek-ai/cordis':
+         specifier: workspace:~

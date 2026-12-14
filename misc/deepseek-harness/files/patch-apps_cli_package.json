@@ -1,0 +1,13 @@
+Ship the FreeBSD adapters as switchable bundles, not unpatched npm downloads.
+
+--- apps/cli/package.json.orig	2026-12-14 07:17:45 UTC
++++ apps/cli/package.json
+@@ -115,6 +115,8 @@
+     "@deepseek-ai/dsh-experimental-session-search": "workspace:*",
+     "@deepseek-ai/dsh-experimental-tool-worktree": "workspace:*",
+     "@deepseek-ai/dsh-cua-mcp": "workspace:*",
++    "@deepseek-ai/dsh-subagent-claude-code": "workspace:*",
++    "@deepseek-ai/dsh-subagent-codex": "workspace:*",
+     "@deepseek-ai/dsh-timeline": "workspace:*",
+     "@deepseek-ai/dsh-experimental-plugin-market-bundle": "workspace:*",
+     "@deepseek-ai/dsh-experimental-forge-bundle": "workspace:*",

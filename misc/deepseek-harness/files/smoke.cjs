@@ -1,12 +1,12 @@
 // Offline smoke tests against the staged deployment, not the build workspace.
 const assert = require('node:assert/strict');
-const { execFileSync, spawn } = require('node:child_process');
+const { execFileSync, spawn, spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const { once } = require('node:events');
 const fs = require('node:fs');
 const { createRequire } = require('node:module');
 const { tmpdir } = require('node:os');
-const { resolve, join } = require('node:path');
+const { dirname, resolve, join } = require('node:path');
 const { test } = require('node:test');
 const load = createRequire(resolve('package.json'));
 const home = fs.mkdtempSync(join(tmpdir(), 'dsh-test-'));
@@ -17,6 +17,87 @@ process.on('exit', () => fs.rmSync(home, { recursive: true, force: true }));
 test('CLI version', () => {
   const version = execFileSync(process.execPath, ['lib/bin.js', '--version']);
   assert.equal(version.toString().trim(), load('./package.json').version);
+});
+
+test('official bundles see a released CLI, not a workspace checkout', () => {
+  const { dependencies, devDependencies, version } = load('./package.json');
+  for (const group of [dependencies, devDependencies ?? {}]) {
+    for (const [name, spec] of Object.entries(group))
+      assert.doesNotMatch(spec, /^(workspace|file|link):/, name);
+  }
+  assert.equal(dependencies['@deepseek-ai/dsh-hmr'], version);
+  assert.equal(dependencies['@deepseek-ai/cordis'],
+    '~' + load('./node_modules/@deepseek-ai/cordis/package.json').version);
+});
+
+test('shipped optional bundles compose without installing profile packages', () => {
+  const { initProfile, loadProfileDirectory, composeEntries } = load('@deepseek-ai/dsh-app-boot');
+  const { OPTIONAL_BUNDLES, PROFILE_TEMPLATES } = load('@deepseek-ai/dsh-official-bundles');
+  const dir = join(home, 'profiles', 'optional');
+  initProfile(dir, [...PROFILE_TEMPLATES.web.bundles, ...OPTIONAL_BUNDLES]);
+  const profile = loadProfileDirectory('dsh', dir, resolve('package.json'));
+  assert.deepEqual(profile.skippedBundles, []);
+  const entries = composeEntries(profile.layers.map(layer => layer.patches));
+  for (const name of OPTIONAL_BUNDLES)
+    assert.ok(Object.hasOwn(load('./package.json').dependencies, name), name);
+  for (const id of ['subagent-codex', 'subagent-claude-code']) {
+    assert.ok(OPTIONAL_BUNDLES.includes('@deepseek-ai/dsh-' + id));
+    assert.ok(entries.some(row => row.id === id));
+    assert.ok(entries.some(row => row.id === 'tool-' + id));
+  }
+  assert.ok(fs.existsSync('docs/upgrade-guide/README.md'));
+});
+
+for (const [name, command] of [['codex', 'codex'], ['claude-code', 'claude']]) {
+  test(`${name} delegates to the native CLI`, async () => {
+    // Stop at the managed spawn boundary: no installed CLI or credentials needed.
+    let provider, argv;
+    load('@deepseek-ai/dsh-subagent-' + name).apply({
+      subagents: { registerProvider(p) { provider = p; } },
+      subprocess: { spawn(spec) { argv = spec.argv; throw new Error('offline probe'); } },
+      logger: { warn() {} },
+    }, { env: {}, disposeGraceMs: 3000 });
+    await assert.rejects(provider.start({
+      cwd: home, signal: AbortSignal.timeout(5000), prompt: [{ type: 'text', text: 'test' }],
+    }));
+    assert.equal(argv[0], join(dirname(process.argv[2]), command));
+    if (name === 'codex') assert.deepEqual(argv.slice(1), ['app-server', '--stdio']);
+    else assert.equal(argv[argv.indexOf('--permission-mode') + 1], 'dontAsk');
+  });
+}
+
+test('schema export collects preset and Computer Use declarations without activation', () => {
+  const { Ajv2020 } = load('ajv/dist/2020.js');
+  const { parseEntryYaml } = load('@deepseek-ai/cordis-plugin-include');
+  for (const profile of ['web', 'sdk-preset', 'cua-mcp']) {
+    const args = ['lib/bin.js', '--profile', profile];
+    const options = { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout: 30000 };
+    const dump = spawnSync(process.execPath, [...args, '--dump-config-schema'], options);
+    assert.ifError(dump.error);
+    const schema = JSON.parse(dump.stdout);
+    const { entries, diagnostics, complete } = schema['x-cordis'];
+    assert.deepEqual(diagnostics.filter(d => d.level === 'error'), [], dump.stderr);
+    // Partial projections (e.g. transform callbacks) legitimately exit 1.
+    assert.equal(dump.status, complete ? 0 : 1);
+    const presets = entries.filter(e => e.tree === 'preset');
+    assert.equal(presets.length, profile === 'cua-mcp' ? 1 : 5);
+    if (profile !== 'cua-mcp') {
+      for (const preset of presets)
+        assert.ok(entries.some(e => e.path.startsWith(preset.path + '/config/plugins/')), preset.id);
+    }
+    if (profile === 'web') {
+      const group = entries.find(e => e.id === 'cua-runtime');
+      assert.equal(group.configRef, '#/$defs/entryList');
+      assert.ok(entries.some(e => e.id === 'cua-macos' && e.path.startsWith(group.path + '/config/')));
+      const validate = new Ajv2020({ strict: false, validateFormats: false }).compile(schema);
+      const config = parseEntryYaml(execFileSync(process.execPath, [...args, '--dump-config'], options));
+      assert.ok(validate(config), JSON.stringify(validate.errors));
+      const preset = config.find(row => row.id === 'preset-standard');
+      const persona = preset.config.plugins.find(row => row.id === 'persona');
+      persona.config.prefix = 42;
+      assert.equal(validate([preset]), false);
+    }
+  }
 });
 
 test('native profile resolution without --expose-internals', () => {

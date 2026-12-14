@@ -1,6 +1,6 @@
 PORTNAME=	deepseek-harness
 DISTVERSIONPREFIX=	dsh-v
-DISTVERSION=	0.3.0-rc.1
+DISTVERSION=	0.3.0-rc.2
 CATEGORIES=	misc
 MASTER_SITES=	# prefetched via USES=npm
 
@@ -32,7 +32,7 @@ USE_RC_SUBR=	dsh_web
 
 # Do not derive the client dirty flag from the enclosing ports checkout.
 MAKE_ENV+=	DSH_BUILD_CLIENT_PROFILE=local \
-		DSH_CLIENT_COMMIT_HASH=bb6cdc3 \
+		DSH_CLIENT_COMMIT_HASH=3c8592f \
 		GIT_CEILING_DIRECTORIES=${WRKDIR} \
 		NODE_OPTIONS="--max-old-space-size=8192"
 
@@ -47,26 +47,36 @@ SUB_LIST=	PNPM_VERSION=${NPM_VER}
 
 PLIST_FILES=	bin/dsh
 
+OPTIONS_DEFINE=	CLAUDE CODEX
+
+CLAUDE_DESC=	Install Claude Code for the optional Claude Code subagent
+CODEX_DESC=	Install Codex for the optional Codex subagent
+
+CLAUDE_RUN_DEPENDS=	${LOCALBASE}/bin/claude:misc/claude-code
+CODEX_RUN_DEPENDS=	${LOCALBASE}/bin/codex:misc/codex
+
 _APP_DIR=	${PREFIX}/lib/node_modules/${PORTNAME}
 _DEPLOY=	${WRKDIR}/deploy
 _MODULES=	${_DEPLOY}/node_modules
 _NARB_SRC=	${WRKSRC}/native/require-builtin/packages/native
 _NARB_DEST=	${_MODULES}/node-addon-require-builtin/build/napi/napi-v9-freebsd-x64
 _NODE_GYP=	${LOCALBASE}/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-_GYP_REBUILD=	${SETENV} ${MAKE_ENV} CC="${CC}" CXX="${CXX}" \
+_GYP_REBUILD=	${SETENV} -u MAKEFLAGS ${MAKE_ENV} CC="${CC}" CXX="${CXX}" \
 		CFLAGS="${CFLAGS}" CXXFLAGS="${CXXFLAGS}" MAKE="${GMAKE}" \
 		PYTHON="${PYTHON_CMD}" npm_config_offline=true \
 		node ${_NODE_GYP} rebuild --nodedir=${LOCALBASE} --jobs=${MAKE_JOBS_NUMBER}
 
 post-patch:
-	@${REINPLACE_CMD} -e 's|%%LOCALBASE%%|${LOCALBASE}|g' \
+	@${SED} -i '' -e 's|%%LOCALBASE%%|${LOCALBASE}|g' \
 		${WRKSRC}/packages/util/ripgrep/src/index.ts \
-		${WRKSRC}/packages/terminal/terminal-bash/src/config.ts
-	@${RM} ${WRKSRC}/packages/util/ripgrep/src/index.ts.bak \
-		${WRKSRC}/packages/terminal/terminal-bash/src/config.ts.bak
+		${WRKSRC}/packages/terminal/terminal-bash/src/config.ts \
+		${WRKSRC}/packages/subagent/subagent-claude-code/src/run.ts \
+		${WRKSRC}/packages/subagent/subagent-codex/src/run.ts
 
 do-build:
-	cd ${WRKSRC} && ${SETENV} ${MAKE_ENV} pnpm run build:artifacts
+# The deployment-only dependency changes must not trigger another pnpm install.
+	cd ${WRKSRC} && ${SETENV} ${MAKE_ENV} \
+		pnpm --config.verify-deps-before-run=false run build:artifacts --stage-dsh-docs
 	@${RM} -r ${_DEPLOY}
 	cd ${WRKSRC} && ${SETENV} ${MAKE_ENV} \
 		pnpm --filter @deepseek-ai/dsh --prod deploy \
@@ -75,13 +85,23 @@ do-build:
 			--config.node-linker=hoisted \
 			--store-dir ${WRKDIR}/node-modules-cache/${NPM_MODULE_CACHE} \
 			${_DEPLOY}
-# Deploy writes absolute file: references into the CLI manifest and pnpm state.
-	@${CP} ${WRKSRC}/apps/cli/package.json ${_DEPLOY}/package.json
+# Use the published CLI manifest: deploy writes absolute file: references,
+# while workspace: dependencies make the plugin manager expect a source checkout.
+	cd ${WRKSRC}/apps/cli && ${SETENV} ${MAKE_ENV} pnpm pack --out ${WRKDIR}/cli.tgz
+	@${TAR} -xOf ${WRKDIR}/cli.tgz package/package.json > ${_DEPLOY}/package.json
+	@${CP} ${WRKSRC}/LICENSE ${_DEPLOY}/
+# Schema dumps import disabled providers too. Ship their JS definitions, not native helpers.
+.for provider in cua-macos cua-windows
+	@${MKDIR} ${_MODULES}/@deepseek-ai/dsh-${provider}/lib
+	@cd ${WRKSRC}/packages/computer-use/${provider} && \
+		${COPYTREE_SHARE} "package.json lib/index.js locale" ${_MODULES}/@deepseek-ai/dsh-${provider}
+.endfor
 	@${PYTHON_CMD} ${FILESDIR}/complete-deploy.py ${WRKSRC} ${_DEPLOY}
 	@${RM} -r ${_DEPLOY}/pnpm-*.yaml ${_MODULES}/.modules.yaml ${_MODULES}/.pnpm*
 	@${FIND} ${_DEPLOY} -type f \( -name '*.tsbuildinfo' -o -name '*.map' \) -delete
 	@${FIND} ${_MODULES} -type d -name prebuilds -prune -exec ${RM} -r {} +
-	@${RM} -r ${_MODULES}/node-pty/third_party ${_MODULES}/@koromix/koffi-freebsd-x64
+	@${RM} -r ${_MODULES}/node-pty/third_party ${_MODULES}/@koromix/koffi-freebsd-x64 \
+		${_MODULES}/@mixmark-io/domino/test
 # Rolldown includes the absolute CSS module IDs in devtools region comments.
 	@${SED} -i '' -e 's|${WRKSRC}/||g' \
 		${_MODULES}/@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/*.js
