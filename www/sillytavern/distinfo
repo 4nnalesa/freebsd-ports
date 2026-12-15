@@ -1,5 +1,3 @@
-TIMESTAMP = 1797065799
-SHA256 (sillytavern-1.19.1-node-modules.tar.gz) = 3dec84c97453a8a05ad1027d4c39e8db118769b7518684cc6aa0830e35ad294b
-SIZE (sillytavern-1.19.1-node-modules.tar.gz) = 88852857
-SHA256 (SillyTavern-SillyTavern-1.19.1_GH0.tar.gz) = ea6f8a324055f787eeb6f9dfb5e7b012489ebb6905fb70f9dbf6e5cdfb0e04e4
-SIZE (SillyTavern-SillyTavern-1.19.1_GH0.tar.gz) = 38082710
+TIMESTAMP = 1797310920
+SHA256 (sillytavern-1.19.1.tar.gz) = 586c75a705aecc40db85b8d0d2123418278ffbd02a5d32bb7b788d32c821b93a
+SIZE (sillytavern-1.19.1.tar.gz) = 131963941

@@ -15,7 +15,7 @@
 # sillytavern_node (str):      Path to Node.js binary.
 #                              Default: %%LOCALBASE%%/bin/node
 # sillytavern_chdir (str):     Application directory.
-#                              Default: %%WWWDIR%%
+#                              Default: %%APPDIR%%
 # sillytavern_config (str):    Path to config.yaml.
 #                              Default: %%ETCDIR%%/config.yaml
 # sillytavern_datadir (str):   Directory for user data.
@@ -40,7 +40,7 @@ load_rc_config $name
 : ${sillytavern_user:="%%USERS%%"}
 : ${sillytavern_group:="%%GROUPS%%"}
 : ${sillytavern_node:="%%LOCALBASE%%/bin/node"}
-: ${sillytavern_chdir:="%%WWWDIR%%"}
+: ${sillytavern_chdir:="%%APPDIR%%"}
 : ${sillytavern_config:="%%ETCDIR%%/config.yaml"}
 : ${sillytavern_datadir:="%%DBDIR%%"}
 : ${sillytavern_log:="/var/log/sillytavern.log"}
