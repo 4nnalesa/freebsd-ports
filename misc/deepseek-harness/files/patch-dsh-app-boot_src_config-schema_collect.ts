@@ -1,6 +1,6 @@
---- packages/boot/app-boot/src/config-schema/collect.ts.orig	2026-12-14 07:17:45 UTC
-+++ packages/boot/app-boot/src/config-schema/collect.ts
-@@ -95,10 +95,13 @@
+--- dsh/node_modules/@deepseek-ai/dsh-app-boot/src/config-schema/collect.ts.orig	1971-12-10 00:00:00 UTC
++++ dsh/node_modules/@deepseek-ai/dsh-app-boot/src/config-schema/collect.ts
+@@ -95,10 +95,13 @@ export async function collectConfigSchemas(
      if (loader === undefined) throw new Error('config schema dump requires the Node module loader used by profile resolution')
      const builtins: Record<string, unknown> = { group: Group, include: Include }
      const nativeCarriers = new Map<string, Promise<{ group: unknown; include: unknown }>>()
@@ -15,7 +15,7 @@
        let resolved = nativeCarriers.get(baseUrl)
        if (resolved === undefined) {
          // Include may be bundled into app-boot; compare against the native packages resolved for this tree as well.
-@@ -222,13 +225,16 @@
+@@ -222,13 +225,16 @@ export async function collectConfigSchemas(
            report(path, error)
          }
          try {

@@ -1,5 +1,5 @@
---- packages/terminal/terminal-bash/src/config.ts.orig	2026-11-18 09:45:47 UTC
-+++ packages/terminal/terminal-bash/src/config.ts
+--- dsh/node_modules/@deepseek-ai/dsh-terminal-bash/src/config.ts.orig	1971-12-10 00:00:00 UTC
++++ dsh/node_modules/@deepseek-ai/dsh-terminal-bash/src/config.ts
 @@ -60,7 +60,7 @@ export type ResolvedConfig = Omit<Required<Config>, 's
  }
  

@@ -1,5 +1,5 @@
---- packages/subprocess/subprocess-local/src/process-inspector.ts.orig	2026-12-12 10:18:00 UTC
-+++ packages/subprocess/subprocess-local/src/process-inspector.ts
+--- dsh/node_modules/@deepseek-ai/dsh-subprocess-local/src/process-inspector.ts.orig	1971-12-10 00:00:00 UTC
++++ dsh/node_modules/@deepseek-ai/dsh-subprocess-local/src/process-inspector.ts
 @@ -515,7 +515,7 @@ function macProcessTable(internals: ProcessInspectorIn
    return { rows, complete }
  }

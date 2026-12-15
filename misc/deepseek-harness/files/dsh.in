@@ -1,4 +1,0 @@
-#!/bin/sh
-
-exec %%LOCALBASE%%/bin/node \
-	"%%PREFIX%%/lib/node_modules/deepseek-harness/lib/bin.js" "$@"

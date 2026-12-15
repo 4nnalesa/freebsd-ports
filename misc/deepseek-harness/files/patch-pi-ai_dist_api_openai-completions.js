@@ -1,8 +1,8 @@
-diff --git a/dist/api/openai-completions.js b/dist/api/openai-completions.js
-index 433aa30..f79885f 100644
---- a/dist/api/openai-completions.js
-+++ b/dist/api/openai-completions.js
-@@ -387,6 +387,11 @@ export const stream = (model, context, options) => {
+Carry DSH's pnpm patch for Gemini tool call replay into the npm deployment.
+
+--- dsh/node_modules/@earendil-works/pi-ai/dist/api/openai-completions.js.orig	1971-12-10 00:00:00 UTC
++++ dsh/node_modules/@earendil-works/pi-ai/dist/api/openai-completions.js
+@@ -388,6 +388,11 @@ export const stream = (model, context, options) => {
                              if (!block.name && name) {
                                  block.name = name;
                              }
@@ -14,7 +14,7 @@ index 433aa30..f79885f 100644
                              let delta = "";
                              const input = state.input;
                              if (toolCall.function?.arguments && input.kind === "json") {
-@@ -966,6 +971,9 @@ export function convertMessages(model, context, compat, options) {
+@@ -967,6 +972,9 @@ export function convertMessages(model, context, compat
                              },
                          };
                      }
@@ -24,7 +24,7 @@ index 433aa30..f79885f 100644
                      return {
                          id: tc.id,
                          type: "function",
-@@ -973,6 +981,7 @@ export function convertMessages(model, context, compat, options) {
+@@ -974,6 +982,7 @@ export function convertMessages(model, context, compat
                              name: tc.name,
                              arguments: JSON.stringify(tc.arguments),
                          },

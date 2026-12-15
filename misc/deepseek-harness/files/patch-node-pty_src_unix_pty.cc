@@ -1,5 +1,5 @@
---- src/unix/pty.cc.orig
-+++ src/unix/pty.cc
+--- dsh/node_modules/node-pty/src/unix/pty.cc.orig	1971-12-10 00:00:00 UTC
++++ dsh/node_modules/node-pty/src/unix/pty.cc
 @@ -112,7 +112,7 @@
    int exit_code = 0, signal_code = 0;
  };

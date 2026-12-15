@@ -15,7 +15,7 @@ process.env.DSH_TELEMETRY_DISABLED = '1';
 process.on('exit', () => fs.rmSync(home, { recursive: true, force: true }));
 
 test('CLI version', () => {
-  const version = execFileSync(process.execPath, ['lib/bin.js', '--version']);
+  const version = execFileSync(process.argv[3], ['--version']);
   assert.equal(version.toString().trim(), load('./package.json').version);
 });
 
@@ -103,7 +103,7 @@ test('schema export collects preset and Computer Use declarations without activa
 test('native profile resolution without --expose-internals', () => {
   const { getBindingInfo, requireBuiltin } = load('node-addon-require-builtin');
   assert.equal(getBindingInfo().bindingSource, 'local-build');
-  assert.equal(getBindingInfo().platformPackageSuffix, 'freebsd-x64');
+  assert.equal(getBindingInfo().platformPackageSuffix, `freebsd-${process.arch}`);
   const esm = requireBuiltin('internal/modules/esm/loader').getOrInitializeCascadedLoader();
   assert.equal(typeof esm.resolveSync, 'function');
   assert.equal(typeof requireBuiltin('internal/modules/esm/resolve').defaultResolve, 'function');

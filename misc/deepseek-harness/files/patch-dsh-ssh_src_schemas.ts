@@ -1,5 +1,5 @@
---- packages/ssh/ssh/src/schemas.ts.orig	2026-12-12 10:18:00 UTC
-+++ packages/ssh/ssh/src/schemas.ts
+--- dsh/node_modules/@deepseek-ai/dsh-ssh/src/schemas.ts.orig	1971-12-10 00:00:00 UTC
++++ dsh/node_modules/@deepseek-ai/dsh-ssh/src/schemas.ts
 @@ -90,7 +90,7 @@ export const helloSchema = z.object({
  /** Connection handshake binds sockets and workspace to one helper process. */
  export const helloSchema = z.object({

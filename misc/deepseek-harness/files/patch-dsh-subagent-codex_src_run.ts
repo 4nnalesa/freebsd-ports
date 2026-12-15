@@ -1,8 +1,8 @@
 Invoke the native app-server directly, without resolving the npm wrapper
 at plugin load time or searching a workspace-controlled PATH.
 
---- packages/subagent/subagent-codex/src/run.ts.orig	2026-12-14 07:17:45 UTC
-+++ packages/subagent/subagent-codex/src/run.ts
+--- dsh/node_modules/@deepseek-ai/dsh-subagent-codex/src/run.ts.orig	1971-12-10 00:00:00 UTC
++++ dsh/node_modules/@deepseek-ai/dsh-subagent-codex/src/run.ts
 @@ -10,7 +10,5 @@
  import { randomUUID } from 'node:crypto'
 -import { readFileSync, writeFileSync } from 'node:fs'

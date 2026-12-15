@@ -1,5 +1,5 @@
---- packages/boot/app-boot/src/config-schema/document.ts.orig	2026-12-14 07:17:45 UTC
-+++ packages/boot/app-boot/src/config-schema/document.ts
+--- dsh/node_modules/@deepseek-ai/dsh-app-boot/src/config-schema/document.ts.orig	1971-12-10 00:00:00 UTC
++++ dsh/node_modules/@deepseek-ai/dsh-app-boot/src/config-schema/document.ts
 @@ -78,13 +78,17 @@
    for (const entry of collected) {
      const { native, ...output } = entry

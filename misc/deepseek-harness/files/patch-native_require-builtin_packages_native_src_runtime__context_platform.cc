@@ -2,7 +2,8 @@
 +++ native/require-builtin/packages/native/src/runtime_context/platform.cc
 @@ -30,7 +30,7 @@ Result<CurrentContextRead> ReadCurrentV8Context(
    return ReadDarwinX64CurrentV8Context(isolate, symbols);
- #elif defined(__linux__) && defined(__aarch64__)
+-#elif defined(__linux__) && defined(__aarch64__)
++#elif (defined(__linux__) || defined(__FreeBSD__)) && defined(__aarch64__)
    return ReadLinuxArm64CurrentV8Context(isolate, symbols);
 -#elif defined(__linux__) && defined(__x86_64__)
 +#elif (defined(__linux__) || defined(__FreeBSD__)) && defined(__x86_64__)

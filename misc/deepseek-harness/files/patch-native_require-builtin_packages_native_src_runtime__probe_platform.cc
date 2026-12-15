@@ -2,7 +2,8 @@
 +++ native/require-builtin/packages/native/src/runtime_probe/platform.cc
 @@ -10,7 +10,7 @@ Result<GetterPattern> ParseBuiltinModuleRequireGetterO
    return ParseDarwinX64BuiltinModuleRequireGetterOffset(getter);
- #elif defined(__linux__) && defined(__aarch64__)
+-#elif defined(__linux__) && defined(__aarch64__)
++#elif (defined(__linux__) || defined(__FreeBSD__)) && defined(__aarch64__)
    return ParseLinuxArm64BuiltinModuleRequireGetterOffset(getter);
 -#elif defined(__linux__) && defined(__x86_64__)
 +#elif (defined(__linux__) || defined(__FreeBSD__)) && defined(__x86_64__)

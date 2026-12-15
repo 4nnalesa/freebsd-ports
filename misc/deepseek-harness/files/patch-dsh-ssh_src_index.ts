@@ -1,5 +1,5 @@
---- packages/ssh/ssh/src/index.ts.orig	2026-12-12 10:18:00 UTC
-+++ packages/ssh/ssh/src/index.ts
+--- dsh/node_modules/@deepseek-ai/dsh-ssh/src/index.ts.orig	1971-12-10 00:00:00 UTC
++++ dsh/node_modules/@deepseek-ai/dsh-ssh/src/index.ts
 @@ -87,7 +87,7 @@ export class SshConnection extends Service {
  
    constructor(ctx: Context, config: Config) {

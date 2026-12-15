@@ -1,7 +1,7 @@
 Offer the port's native subagent adapters switched off by default.
 
---- packages/util/official-bundles/src/bundles.ts.orig	2026-12-14 07:17:45 UTC
-+++ packages/util/official-bundles/src/bundles.ts
+--- dsh/node_modules/@deepseek-ai/dsh-official-bundles/src/bundles.ts.orig	1971-12-10 00:00:00 UTC
++++ dsh/node_modules/@deepseek-ai/dsh-official-bundles/src/bundles.ts
 @@ -84,4 +84,6 @@
    '@deepseek-ai/dsh-session-auto-resume',
    '@deepseek-ai/dsh-client-ui-connectors',

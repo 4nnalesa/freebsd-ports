@@ -1,5 +1,5 @@
---- packages/util/ripgrep/src/index.ts.orig	2026-11-18 09:45:47 UTC
-+++ packages/util/ripgrep/src/index.ts
+--- dsh/node_modules/@deepseek-ai/dsh-util-ripgrep/src/index.ts.orig	1971-12-10 00:00:00 UTC
++++ dsh/node_modules/@deepseek-ai/dsh-util-ripgrep/src/index.ts
 @@ -13,6 +13,7 @@ export function resolveRgPath(): Promise<string> {
   */
  export function resolveRgPath(): Promise<string> {
