@@ -1,6 +1,5 @@
 PORTNAME=	deepseek-harness
-DISTVERSION=	0.3.0-rc.2
-PORTREVISION=	1
+DISTVERSION=	0.3.0-rc.4
 CATEGORIES=	misc
 MASTER_SITES=	https://registry.npmjs.org/@deepseek-ai/dsh-cua-macos/-/:macos \
 		https://registry.npmjs.org/@deepseek-ai/dsh-cua-windows/-/:windows
@@ -39,9 +38,9 @@ SHEBANG_LANG=	node
 SHEBANG_FILES=	dsh/lib/bin.js
 
 # Keep the CLI, subagents and SSH providers in files/packagejsons at DISTVERSION.
-# Refresh the lock with npm install --package-lock-only --ignore-scripts.
-# Omit Koffi's CPU-specific binaries and sharp's WASM fallback. Both addons
-# are built below, so a single npm archive works on both architectures.
+# Regenerate the lock in a clean directory with only package.json:
+# npm install --package-lock-only --ignore-scripts
+# Build native addons locally so both architectures use the same npm archive.
 NPM_FETCH_FLAGS=	--omit=dev --omit=optional --no-bin-links
 
 SUB_FILES=	pkg-message
@@ -49,18 +48,17 @@ SUB_LIST=	PNPM_VERSION=11.28.5
 
 PLIST_FILES=	bin/dsh
 
-_APP_DIR=	${PREFIX}/lib/node_modules/@deepseek-ai/dsh
+_STAGED_APP=	${STAGEDIR}${PREFIX}/lib/node_modules/@deepseek-ai/dsh
 _DEPLOY=	${WRKSRC}/dsh
 _MODULES=	${_DEPLOY}/node_modules
 _SCOPE=		${_MODULES}/@deepseek-ai
 _NARB_SRC=	${WRKSRC}/native/require-builtin/packages/native
 _NARB_DEST=	${_MODULES}/node-addon-require-builtin/build/napi/napi-v9-freebsd-${NPM_NODEJS_ARCH}
-_NODE_GYP=	${LOCALBASE}/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
 _GYP_REBUILD=	${SETENV} -u MAKEFLAGS ${MAKE_ENV} MAKE=${GMAKE} \
 		PYTHON=${PYTHON_CMD} npm_config_offline=true \
-		node ${_NODE_GYP} rebuild --nodedir=${LOCALBASE} --jobs=${MAKE_JOBS_NUMBER}
-_ESBUILD=	esbuild --bundle --platform=node --format=esm --target=node24 \
-		--packages=external --outdir=lib
+		node-gyp rebuild --nodedir=${LOCALBASE} --jobs=${MAKE_JOBS_NUMBER}
+_ESBUILD=	esbuild --bundle --platform=node --format=esm \
+		--target=node${NODEJS_VERSION} --packages=external --outdir=lib
 
 post-extract:
 # Keep npm's hoisted peers private to the CLI, as in a global npm install.
@@ -76,13 +74,14 @@ post-extract:
 .endfor
 
 post-patch:
-	@${SED} -i '' -e 's|%%LOCALBASE%%|${LOCALBASE}|g' \
+	@${REINPLACE_CMD} -e 's|/bin/bash|${LOCALBASE}/bin/bash|g' \
+		${_SCOPE}/dsh-terminal-bash/src/config.ts
+	@${REINPLACE_CMD} -e 's|%%LOCALBASE%%|${LOCALBASE}|g' \
 		${_SCOPE}/dsh-util-ripgrep/src/index.ts \
-		${_SCOPE}/dsh-terminal-bash/src/config.ts \
 		${_SCOPE}/dsh-subagent-claude-code/src/run.ts \
 		${_SCOPE}/dsh-subagent-codex/src/run.ts
 # Do not raise the amd64 baseline to x86-64-v2.
-	@${SED} -i '' -e '/-march=x86-64-v2/d' ${_MODULES}/koffi/cnoke.cjs
+	@${REINPLACE_CMD} -e '/-march=x86-64-v2/d' ${_MODULES}/koffi/cnoke.cjs
 
 pre-build:
 	@cd ${WRKSRC} && node -e 'for (const v of Object.values(require("./package.json").dependencies)) \
@@ -106,10 +105,7 @@ do-build:
 		src/index.ts src/output.ts runner=src/bin.ts
 	cd ${_SCOPE}/dsh-ssh && ${_ESBUILD} --splitting \
 		src/index.ts src/protocol.ts src/schemas.ts helper=src/helper-entry.ts
-	@${FIND} ${_DEPLOY} -type f \( -name '*.orig' -o -name '*.map' \
-		-o -name '*.tsbuildinfo' \) -delete
 	@${FIND} ${_MODULES} -type d -name prebuilds -prune -exec ${RM} -r {} +
-	@cd ${_MODULES} && ${RM} -r node-pty/third_party @mixmark-io/domino/test
 # Upstream's host-only build skips FreeBSD. Build its POSIX flock addon directly.
 	@${MKDIR} ${_SCOPE}/node-addon-system/bin
 	${CC} ${CFLAGS} -std=c11 -fPIC -fvisibility=hidden -DNAPI_VERSION=8 \
@@ -126,42 +122,38 @@ do-build:
 		${MKDIR} build/Release && ${MV} build-tmp/Release/*.node build/Release && \
 		${RM} -r build-tmp
 .endfor
-# Remove native build inputs, not the JS loaders or the source shipped by dsh.
-	@cd ${_MODULES} && ${RM} -r node-pty/binding.gyp node-pty/src \
-		sharp/src/binding.gyp sharp/src/*.cc sharp/src/*.h
 # Use Koffi's own builder without --prebuild.
 	cd ${_MODULES}/koffi && ${SETENV} ${MAKE_ENV} \
 		CMAKE_BUILD_PARALLEL_LEVEL=${MAKE_JOBS_NUMBER} \
 		node cnoke.cjs -P . -D src/koffi --release
-	@cd ${_MODULES}/koffi && ${RM} -r build/koffi/freebsd_${NPM_NODEJS_ARCH}/v* \
-		cnoke.cjs lib/native src/koffi/CMakeLists.txt \
-		src/koffi/src/abi src/koffi/src/*.cc src/koffi/src/*.hh \
-		src/koffi/src/*.inc src/koffi/src/*.def src/koffi/src/trampolines.cjs \
-		vendor
 
 post-build:
+# Keep the JS loaders (including Koffi's static.js and static.cjs) and dsh sources.
+	@cd ${_MODULES} && ${RM} -r @mixmark-io/domino/test \
+		node-pty/binding.gyp node-pty/node-addon-api node-pty/src node-pty/third_party \
+		sharp/node-addon-api sharp/src/binding.gyp sharp/src/*.cc sharp/src/*.h
+	@cd ${_MODULES}/koffi && ${RM} -r build/koffi/freebsd_${NPM_NODEJS_ARCH}/v* \
+		cnoke.cjs lib vendor src/koffi/CMakeLists.txt && \
+		${FIND} src/koffi/src -type f ! -name 'static.*js' -delete
+	@${FIND} ${_DEPLOY} -type f \( -name '*.orig' -o -name '*.bak' \
+		-o -name '*.map' -o -name '*.tsbuildinfo' \) -delete
 	cd ${_DEPLOY} && ${SETENV} ${MAKE_ENV} node -e \
 		"require('sharp'); require('koffi'); require('node-pty'); \
 		require('./node_modules/@deepseek-ai/node-addon-system/bin/system.node'); \
 		require('node-addon-require-builtin').requireBuiltin('internal/modules/esm/loader')"
 
 do-install:
-	@${MKDIR} ${STAGEDIR}${_APP_DIR}
-	@cd ${_DEPLOY} && ${COPYTREE_SHARE} . ${STAGEDIR}${_APP_DIR} "! -path ./lib/bin.js"
-	${INSTALL_SCRIPT} ${_DEPLOY}/lib/bin.js ${STAGEDIR}${_APP_DIR}/lib
-	${RLN} ${STAGEDIR}${_APP_DIR}/lib/bin.js ${STAGEDIR}${PREFIX}/bin/dsh
+	@${MKDIR} ${_STAGED_APP}
+	@cd ${_DEPLOY} && ${COPYTREE_SHARE} . ${_STAGED_APP} "! -type d ! -path ./lib/bin.js"
+	${INSTALL_SCRIPT} ${_DEPLOY}/lib/bin.js ${_STAGED_APP}/lib
+	${RLN} ${_STAGED_APP}/lib/bin.js ${STAGEDIR}${PREFIX}/bin/dsh
 # Give native addons executable mode so stage-qa checks their ELF dependencies.
-	@${FIND} ${STAGEDIR}${_APP_DIR} -type f -name '*.node' \
+	@${FIND} ${_STAGED_APP} -type f -name '*.node' \
 		-exec ${STRIP_CMD} {} + -exec ${CHMOD} ${BINMODE} {} +
-
-post-install:
-	@${FIND} -s ${STAGEDIR}${_APP_DIR} -not -type d | \
-		${SED} -e 's|^${STAGEDIR}${PREFIX}/||' >> ${TMPPLIST}
-	@${FIND} -s ${STAGEDIR}${_APP_DIR} -type d -empty | \
-		${SED} -e 's|^${STAGEDIR}${PREFIX}/|@dir |' >> ${TMPPLIST}
+	@cd ${STAGEDIR}${PREFIX} && ${FIND} -s lib/node_modules ! -type d >> ${TMPPLIST}
 
 do-test:
-	cd ${STAGEDIR}${_APP_DIR} && ${SETENV} ${TEST_ENV} \
+	cd ${_STAGED_APP} && ${SETENV} ${TEST_ENV} \
 		${LOCALBASE}/bin/node ${FILESDIR}/smoke.cjs \
 		${LOCALBASE}/bin/bash ${STAGEDIR}${PREFIX}/bin/dsh
 

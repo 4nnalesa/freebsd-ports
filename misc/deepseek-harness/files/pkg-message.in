@@ -1,45 +1,38 @@
 [
 { type: install
   message: <<EOM
-Run 'dsh --help' or start the Web UI as your own user with 'dsh web'.
+Run 'dsh web' as a regular user, or see 'dsh --help' for other modes.
 
-The optional Codex and Claude Code subagent plugins are included and
-use the native programs in %%LOCALBASE%%/bin, not npm binaries. Install
-misc/codex or misc/claude-code and sign in as the user running dsh before
-enabling the corresponding plugin. No pnpm installation is needed for these
-two plugins.
+FreeBSD has no DSH process sandbox. Commands requiring read-only or
+workspace-write confinement can fail with SANDBOX_UNAVAILABLE. File tools
+have separate policy checks. Do not switch to danger-full-access to work
+around this: it disables confinement and approvals.
 
-For plugin management, 'dsh plugin' needs pnpm on PATH. To enable it for
-your account with Corepack, run the following as your normal user:
+The optional dsh_web service defaults to root on 127.0.0.1:3080. Configure
+a dedicated account in rc.conf before enabling it. See
+%%PREFIX%%/etc/rc.d/dsh_web for settings, including dsh_web_env. Keep the
+sign-in URL in /var/log/dsh_web.log private.
+
+The bundled Codex and Claude Code plugins are off by default. Install
+misc/codex or misc/claude-code and sign in as the user running dsh to use
+them. They do not need pnpm.
+
+To install other plugins, put pnpm on PATH. With Corepack, run as your user:
 
   mkdir -p "$HOME/.local/bin"
   corepack enable --install-directory "$HOME/.local/bin" pnpm
   corepack install -g pnpm@%%PNPM_VERSION%%
 
-Add $HOME/.local/bin to PATH in your shell profile, then check 'pnpm -v'.
+Add $HOME/.local/bin to PATH in your shell profile.
 
-For Office document conversion on FreeBSD, install the matching LibreOffice
-Kit WASM engine as root with npm, then restart DSH:
+Office conversion and rendering require LibreOffice Kit WASM, not system
+LibreOffice. To add it, run as root and restart dsh:
 
   npm install -g --prefix %%PREFIX%% --ignore-scripts \
     @deepseek-ai/libreoffice-kit-wasm@0.2.4
 
-DSH cannot use the system LibreOffice installation. The WASM engine supports
-conversion and rendering, but not native interactive previews.
-
-Native Computer Use and local SenseVoice transcription have no FreeBSD
-backend.
-
-FreeBSD has no built-in DSH process sandbox. Local commands that require
-read-only or workspace-write confinement can fail with SANDBOX_UNAVAILABLE.
-File tools have separate policy checks. Do not use danger-full-access as
-an automatic workaround: it removes confinement and disables approvals.
-
-The optional dsh_web service is disabled by default. It runs as root unless
-configured otherwise; prefer a dedicated account. Review
-%%PREFIX%%/etc/rc.d/dsh_web before enabling it. The default listener is
-127.0.0.1:3080. Keep the sign-in URL in /var/log/dsh_web.log private.
-Set dsh_web_env in rc.conf for proxy variables and DSH_PERMISSION_MODE.
+Native interactive Office previews, Computer Use and local SenseVoice
+transcription are not available on FreeBSD.
 EOM
 }
 ]

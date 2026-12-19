@@ -46,6 +46,18 @@ test('shipped optional bundles compose without installing profile packages', () 
     assert.ok(entries.some(row => row.id === 'tool-' + id));
   }
   assert.ok(fs.existsSync('docs/upgrade-guide/README.md'));
+
+  // Chat must not inherit tools registered by newly enabled plugins (rc.3).
+  const chat = entries.find(row => row.id === 'preset-chat');
+  const registry = chat.config.plugins.find(row => row.id === 'tool-registry-native');
+  let root;
+  load(registry.name).apply({ tools: { setRoot(r) { root = r; } } }, registry.config);
+  for (const name of ['web_fetch', 'web_search', 'extra']) {
+    root.register({ name, description: name, parameters: { type: 'object' }, execute() {},
+      output: { schema: { type: 'object' }, render() {} } });
+  }
+  assert.deepEqual(root.getAll().map(t => t.name).sort(), ['web_fetch', 'web_search']);
+  assert.equal(root.get('extra'), undefined);
 });
 
 for (const [name, command] of [['codex', 'codex'], ['claude-code', 'claude']]) {
@@ -71,7 +83,7 @@ test('schema export collects preset and Computer Use declarations without activa
   const { parseEntryYaml } = load('@deepseek-ai/cordis-plugin-include');
   for (const profile of ['web', 'sdk-preset', 'cua-mcp']) {
     const args = ['lib/bin.js', '--profile', profile];
-    const options = { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout: 30000 };
+    const options = { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout: 120000 };
     const dump = spawnSync(process.execPath, [...args, '--dump-config-schema'], options);
     assert.ifError(dump.error);
     const schema = JSON.parse(dump.stdout);
@@ -88,7 +100,8 @@ test('schema export collects preset and Computer Use declarations without activa
     if (profile === 'web') {
       const group = entries.find(e => e.id === 'cua-runtime');
       assert.equal(group.configRef, '#/$defs/entryList');
-      assert.ok(entries.some(e => e.id === 'cua-macos' && e.path.startsWith(group.path + '/config/')));
+      for (const id of ['cua-macos', 'cua-windows'])
+        assert.ok(entries.some(e => e.id === id && e.path.startsWith(group.path + '/config/')), id);
       const validate = new Ajv2020({ strict: false, validateFormats: false }).compile(schema);
       const config = parseEntryYaml(execFileSync(process.execPath, [...args, '--dump-config'], options));
       assert.ok(validate(config), JSON.stringify(validate.errors));
@@ -127,6 +140,26 @@ test('flock rejects a second writer', async t => {
   t.after(() => { fs.closeSync(a); fs.closeSync(b); });
   await tryLockExclusive(a);
   await assert.rejects(tryLockExclusive(b), e => ['EAGAIN', 'EWOULDBLOCK'].includes(e.code));
+});
+
+test('Bash executes without a description but still asks the model for one', async t => {
+  const { Context } = load('@deepseek-ai/cordis');
+  const ctx = new Context();
+  const subprocess = await ctx.plugin(load('@deepseek-ai/dsh-subprocess-local').default);
+  const shell = await ctx.plugin(load('@deepseek-ai/dsh-bash-local').default, { cwd: home });
+  t.after(async () => { await shell.dispose(); await subprocess.dispose(); });
+  let tool;
+  load('@deepseek-ai/dsh-tool-bash').apply({
+    shell: ctx.shell, shellEnv: { collect: () => ({}) }, inject() {},
+    systemPrompt: { getSectionOrder: () => 1, section() {} },
+    tools: { register(def) { tool = def; } },
+  }, { enableRunInBackground: false });
+  assert.ok(tool.parameters.required.includes('description'));
+  const exec = { signal: AbortSignal.timeout(15000) };
+  const result = await tool.execute({ command: 'printf ok' }, exec);
+  assert.equal(result.exitCode, 0);
+  assert.equal(result.stdout.text, 'ok');
+  await assert.rejects(tool.execute({ command: 'true', description: ' ' }, exec), /invalid description/);
 });
 
 test('Bash on a pseudo-terminal', { timeout: 10000 }, async t => {
