@@ -671,6 +671,7 @@
     SUBDIR += easyloggingpp
     SUBDIR += ebnf2yacc
     SUBDIR += ecgi
+    SUBDIR += edencommon
     SUBDIR += edi
     SUBDIR += editline
     SUBDIR += efivar
@@ -1089,6 +1090,7 @@
     SUBDIR += imake
     SUBDIR += immanent-checker
     SUBDIR += immer
+    SUBDIR += impeccable
     SUBDIR += imtui
     SUBDIR += include-what-you-use
     SUBDIR += indi
@@ -3376,6 +3378,7 @@
     SUBDIR += p5-Parallel-ForkManager
     SUBDIR += p5-Parallel-Iterator
     SUBDIR += p5-Parallel-Prefork
+    SUBDIR += p5-Parallel-Runner
     SUBDIR += p5-Parallel-Scoreboard
     SUBDIR += p5-Params-CallbackRequest
     SUBDIR += p5-Params-Check
@@ -4333,7 +4336,6 @@
     SUBDIR += pecl-uuid
     SUBDIR += pecl-uv
     SUBDIR += pecl-vld
-    SUBDIR += pecl-xdebug
     SUBDIR += pecl-yac
     SUBDIR += pecl-yaconf
     SUBDIR += pecl-zookeeper
@@ -4360,6 +4362,7 @@
     SUBDIR += php-pie
     SUBDIR += php-raphf
     SUBDIR += php-swoole
+    SUBDIR += php-xdebug
     SUBDIR += php82-ffi
     SUBDIR += php82-gettext
     SUBDIR += php82-intl
@@ -4450,6 +4453,7 @@
     SUBDIR += priv_wrapper
     SUBDIR += prjpeppercorn113
     SUBDIR += prjpeppercorn114
+    SUBDIR += prjpeppercorn115
     SUBDIR += projectcenter
     SUBDIR += prometheus-cpp
     SUBDIR += protobuf
@@ -4831,7 +4835,6 @@
     SUBDIR += py-cle
     SUBDIR += py-cleo
     SUBDIR += py-cli-helpers
-    SUBDIR += py-cliapp
     SUBDIR += py-click
     SUBDIR += py-click-aliases
     SUBDIR += py-click-command-tree
@@ -4859,7 +4862,6 @@
     SUBDIR += py-cloup
     SUBDIR += py-cluster
     SUBDIR += py-cmd2
-    SUBDIR += py-cmdtest
     SUBDIR += py-cmeel
     SUBDIR += py-cmeel-eigen
     SUBDIR += py-cobble
@@ -5865,6 +5867,7 @@
     SUBDIR += py-pure-sasl
     SUBDIR += py-purl
     SUBDIR += py-py
+    SUBDIR += py-py-build-cmake
     SUBDIR += py-py-deviceid
     SUBDIR += py-py-key-value-aio
     SUBDIR += py-py-partiql-parser
@@ -6117,6 +6120,7 @@
     SUBDIR += py-python-ptrace
     SUBDIR += py-python-rapidjson
     SUBDIR += py-python-sbom
+    SUBDIR += py-python-sbom-backend
     SUBDIR += py-python-semantic-release
     SUBDIR += py-python-socketio
     SUBDIR += py-python-statsd
@@ -7007,6 +7011,8 @@
     SUBDIR += rubygem-aws-sdk-cloudwatchlogs
     SUBDIR += rubygem-aws-sdk-cloudwatchomni
     SUBDIR += rubygem-aws-sdk-cloudwatchrum
+    SUBDIR += rubygem-aws-sdk-coda
+    SUBDIR += rubygem-aws-sdk-codaaccess
     SUBDIR += rubygem-aws-sdk-codeartifact
     SUBDIR += rubygem-aws-sdk-codebuild
     SUBDIR += rubygem-aws-sdk-codecatalyst

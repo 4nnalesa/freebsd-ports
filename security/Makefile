@@ -76,9 +76,12 @@
     SUBDIR += ccsrch
     SUBDIR += cdxgen
     SUBDIR += certificate_maker
+    SUBDIR += certigo
+    SUBDIR += certimate
     SUBDIR += certmgr
     SUBDIR += certmonger
     SUBDIR += certspotter
+    SUBDIR += certstrap
     SUBDIR += cfssl
     SUBDIR += cfv
     SUBDIR += chaosreader
@@ -392,6 +395,7 @@
     SUBDIR += metasploit
     SUBDIR += mhash
     SUBDIR += mindterm-binary
+    SUBDIR += minica
     SUBDIR += minisign
     SUBDIR += mkcacerts
     SUBDIR += mkcert
@@ -930,6 +934,7 @@
     SUBDIR += py-certbot-dns-google
     SUBDIR += py-certbot-dns-linode
     SUBDIR += py-certbot-dns-luadns
+    SUBDIR += py-certbot-dns-manager
     SUBDIR += py-certbot-dns-nsone
     SUBDIR += py-certbot-dns-ovh
     SUBDIR += py-certbot-dns-powerdns

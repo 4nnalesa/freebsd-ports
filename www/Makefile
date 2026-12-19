@@ -615,6 +615,7 @@
     SUBDIR += nginx-module-zstd
     SUBDIR += nginx-naxsi
     SUBDIR += nginx-prometheus-exporter
+    SUBDIR += nginx-proxy-manager
     SUBDIR += nginx-ultimate-bad-bot-blocker
     SUBDIR += nift
     SUBDIR += node
@@ -2036,7 +2037,6 @@
     SUBDIR += py-python-dotenv
     SUBDIR += py-python-fasthtml
     SUBDIR += py-python-multipart
-    SUBDIR += py-pyweblib
     SUBDIR += py-pywebview-gtk
     SUBDIR += py-pywebview-qt
     SUBDIR += py-pywikibot
@@ -2140,7 +2140,6 @@
     SUBDIR += py-whitenoise
     SUBDIR += py-wikipedia
     SUBDIR += py-woob
-    SUBDIR += py-woob-qt
     SUBDIR += py-wsgidav
     SUBDIR += py-wsgiproxy2
     SUBDIR += py-xandikos
@@ -2833,6 +2832,7 @@
     SUBDIR += w3m-img
     SUBDIR += w3mir
     SUBDIR += wabt
+    SUBDIR += wabt1041
     SUBDIR += wasm-bindgen-cli
     SUBDIR += wasm-pack
     SUBDIR += wasmtime

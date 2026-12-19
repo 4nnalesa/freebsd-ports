@@ -667,6 +667,7 @@
     SUBDIR += py-pyEDFlib
     SUBDIR += py-pyct
     SUBDIR += py-pyfiglet
+    SUBDIR += py-pyfive
     SUBDIR += py-pygtrie
     SUBDIR += py-pykml
     SUBDIR += py-pymatreader
